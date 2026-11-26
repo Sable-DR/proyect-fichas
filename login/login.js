@@ -45,20 +45,37 @@ toggleLink.addEventListener('click', (e) => {
         inputNombreCompleto.value = '';
     }
     messageDiv.textContent = '';
+    messageDiv.style.color = '#ef4444';
 });
 
 form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const user = document.getElementById('username').value;
+    const user = document.getElementById('username').value.trim();
     const pass = document.getElementById('password').value;
-    const nombreCompleto = inputNombreCompleto.value;
+    const nombreCompleto = inputNombreCompleto.value.trim();
 
-    let response;
     if (modoRegistro) {
-        response = await window.api.registrar(user, nombreCompleto, pass);
-    } else {
-        response = await window.api.login(user, pass);
+        const response = await window.api.registrar(user, nombreCompleto, pass);
+
+        if (response.success) {
+            form.reset();
+            modoRegistro = false;
+            tituloForm.textContent = 'Iniciar Sesión';
+            btnSubmit.textContent = 'Entrar';
+            toggleLink.textContent = '¿No tienes cuenta? Regístrate aquí';
+            inputNombreCompleto.style.display = 'none';
+            inputNombreCompleto.required = false;
+
+            messageDiv.style.color = '#10b981';
+            messageDiv.textContent = 'Registro exitoso. Tu cuenta está pendiente de activación por el Super Administrador.';
+        } else {
+            messageDiv.style.color = '#ef4444';
+            messageDiv.textContent = response.message;
+        }
+        return;
     }
+
+    const response = await window.api.login(user, pass);
 
     if (response.success) {
         localStorage.setItem('userId', response.userId);
@@ -72,6 +89,7 @@ form.addEventListener('submit', async (e) => {
 
         window.location.href = '../dashboard/dashboard.html';
     } else {
+        messageDiv.style.color = '#ef4444';
         messageDiv.textContent = response.message;
     }
 });

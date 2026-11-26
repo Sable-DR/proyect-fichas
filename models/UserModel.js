@@ -59,7 +59,7 @@ class UserModel {
         return new Promise((resolve, reject) => {
             const salt = bcrypt.genSaltSync(10);
             const passwordEncriptada = bcrypt.hashSync(password, salt);
-            const sql = "INSERT INTO usuarios (username, nombre_completo, password) VALUES (?, ?, ?)";
+            const sql = "INSERT INTO usuarios (username, nombre_completo, password, activo, rol) VALUES (?, ?, ?, 0, 'user')";
             db.run(sql, [username, nombreCompleto, passwordEncriptada], function (err) {
                 if (err) {
                     if (err.message.includes('UNIQUE')) {

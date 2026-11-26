@@ -76,7 +76,6 @@
                         botonesAccion += `
                             <button type="button" class="btn-action btn-edit" data-accion="editar-nombre" data-id="${user.id}" data-username="${usernameSeguro}">Nombre Corto</button>
                             <button type="button" class="btn-action btn-pass" data-accion="cambiar-pass" data-id="${user.id}" data-username="${usernameSeguro}">Contraseña</button>
-                            <button type="button" class="btn-action ${toggleColorClass}" data-accion="toggle-estado" data-id="${user.id}" data-estado="${toggleAction}" data-username="${usernameSeguro}">${toggleBtnText}</button>
                         `;
                     } else {
                         botonesAccion = `<span style="color: #9ca3af; font-size: 0.82rem; font-style: italic;">Protegido</span>`;
