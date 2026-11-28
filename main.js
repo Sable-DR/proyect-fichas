@@ -101,7 +101,7 @@ ipcMain.handle('exportar-csv', async (event, contenido, nombreSugerido) => {
 });
 
 
-ipcMain.handle('exportar-pdf', async (event, htmlContenido, nombreSugerido) => {
+ipcMain.handle('exportar-pdf', async (event, htmlContenido, nombreSugerido, rectMapa) => {
   let ventanaPDF = null;
   let rutaTempHTML = null;
 
@@ -117,8 +117,33 @@ ipcMain.handle('exportar-pdf', async (event, htmlContenido, nombreSugerido) => {
       return { success: false, canceled: true };
     }
 
+    let htmlFinal = htmlContenido;
+
+    // Capturar el mapa visible en pantalla si tiene dimensiones válidas
+    if (rectMapa && rectMapa.width > 0 && rectMapa.height > 0) {
+      const captura = await ventanaActual.webContents.capturePage(rectMapa);
+      const dataUrlMapa = captura.toDataURL();
+      htmlFinal = htmlFinal.replace('{{IMAGEN_MAPA}}', dataUrlMapa);
+    } else {
+      htmlFinal = htmlFinal.replace('{{IMAGEN_MAPA}}', '');
+    }
+
+    // 1. Logo fijo de la dependencia (assets/logo.png)
+    const rutaLogo = path.join(__dirname, 'assets', 'logo.png');
+    const logoInstBase64 = fs.existsSync(rutaLogo)
+      ? `data:image/png;base64,${fs.readFileSync(rutaLogo).toString('base64')}`
+      : '';
+    htmlFinal = htmlFinal.replace('{{LOGO_INSTITUCIONAL}}', logoInstBase64);
+
+    // 2. Logo dinámico del municipio (userData/logo-municipio.png)
+    const rutaMuni = rutaLogoMunicipio();
+    const logoMuniBase64 = fs.existsSync(rutaMuni)
+      ? `data:image/png;base64,${fs.readFileSync(rutaMuni).toString('base64')}`
+      : '';
+    htmlFinal = htmlFinal.replace('{{LOGO_MUNICIPIO}}', logoMuniBase64);
+
     rutaTempHTML = path.join(app.getPath('temp'), `reporte_temp_${Date.now()}.html`);
-    fs.writeFileSync(rutaTempHTML, htmlContenido, 'utf8');
+    fs.writeFileSync(rutaTempHTML, htmlFinal, 'utf8');
 
     ventanaPDF = new BrowserWindow({
       show: false,
@@ -285,4 +310,47 @@ ipcMain.handle('actualizar-ficha', async (event, ficha) => {
       }
     });
   });
+});
+
+const rutaLogoMunicipio = () => path.join(app.getPath('userData'), 'logo-municipio.png');
+
+ipcMain.handle('obtener-logo-municipio', async () => {
+  try {
+    const ruta = rutaLogoMunicipio();
+    if (fs.existsSync(ruta)) {
+      const base64 = fs.readFileSync(ruta).toString('base64');
+      return { success: true, dataUrl: `data:image/png;base64,${base64}` };
+    }
+    return { success: true, dataUrl: '' };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+});
+
+ipcMain.handle('subir-logo-municipio', async () => {
+  try {
+    const res = await dialog.showOpenDialog({
+      title: 'Seleccionar Logo del Municipio',
+      properties: ['openFile'],
+      filters: [{ name: 'Imágenes', extensions: ['png', 'jpg', 'jpeg', 'webp'] }]
+    });
+
+    if (res.canceled || !res.filePaths.length) return { canceled: true };
+
+    fs.copyFileSync(res.filePaths[0], rutaLogoMunicipio());
+    const base64 = fs.readFileSync(rutaLogoMunicipio()).toString('base64');
+    return { success: true, dataUrl: `data:image/png;base64,${base64}` };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+});
+
+ipcMain.handle('eliminar-logo-municipio', async () => {
+  try {
+    const ruta = rutaLogoMunicipio();
+    if (fs.existsSync(ruta)) fs.unlinkSync(ruta);
+    return { success: true };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
 });

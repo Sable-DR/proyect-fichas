@@ -80,6 +80,7 @@ if (tabReportes) {
 
 // Carga inicial
 window.AdminUsuarios.cargarUsuarios();
+inicializarLogoMunicipioUI();
 
 // Respaldo manual de base de datos
 if (btnRespaldar && esSuperAdminSesion) {
@@ -93,6 +94,50 @@ if (btnRespaldar && esSuperAdminSesion) {
             window.AdminUtils.mostrarToast('Respaldo de base de datos guardado con éxito.');
         } else {
             window.AdminUtils.mostrarToast('Error al respaldar: ' + res.message, 'error');
+        }
+    });
+}
+
+async function inicializarLogoMunicipioUI() {
+    const imgEl = document.getElementById('preview-logo-municipio');
+    const placeholderEl = document.getElementById('preview-logo-placeholder');
+    const btnSubir = document.getElementById('btn-subir-logo-municipio');
+    const btnEliminar = document.getElementById('btn-eliminar-logo-municipio');
+    if (!imgEl || !btnSubir) return;
+
+    const actualizarVista = (dataUrl) => {
+        if (dataUrl) {
+            imgEl.src = dataUrl;
+            imgEl.style.display = 'block';
+            if (placeholderEl) placeholderEl.style.display = 'none';
+            if (btnEliminar) btnEliminar.style.display = 'inline-block';
+        } else {
+            imgEl.removeAttribute('src');
+            imgEl.style.display = 'none';
+            if (placeholderEl) placeholderEl.style.display = 'block';
+            if (btnEliminar) btnEliminar.style.display = 'none';
+        }
+    };
+
+    const actual = await window.api.obtenerLogoMunicipio();
+    if (actual?.success) actualizarVista(actual.dataUrl);
+
+    btnSubir.addEventListener('click', async () => {
+        const res = await window.api.subirLogoMunicipio();
+        if (res?.canceled) return;
+        if (res?.success) {
+            actualizarVista(res.dataUrl);
+            window.AdminUtils.mostrarToast('Logo municipal actualizado correctamente.');
+        } else {
+            window.AdminUtils.mostrarToast('Error al cargar logo: ' + res?.message, 'error');
+        }
+    });
+
+    btnEliminar?.addEventListener('click', async () => {
+        const res = await window.api.eliminarLogoMunicipio();
+        if (res?.success) {
+            actualizarVista('');
+            window.AdminUtils.mostrarToast('Logo municipal eliminado.');
         }
     });
 }

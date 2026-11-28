@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel de Administración</title>
     <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 
 <body>
@@ -137,6 +139,31 @@
                     </div>
                 </div>
 
+                <div class="config-card"
+                    style="margin-bottom: 18px; padding: 16px; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px;">
+                    <h3 style="margin: 0 0 6px 0; font-size: 1rem;">Identidad Institucional en Reportes (Logo Municipal)
+                    </h3>
+                    <p style="margin: 0 0 12px 0; font-size: 0.85rem; opacity: 0.75;">
+                        Este logotipo aparecerá junto al escudo de la dependencia en el encabezado de los reportes PDF.
+                    </p>
+                    <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+                        <div id="preview-logo-municipio-wrap"
+                            style="width: 72px; height: 72px; border-radius: 8px; border: 1px dashed rgba(255,255,255,0.25); display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.03); overflow: hidden;">
+                            <img id="preview-logo-municipio" alt="Logo Municipal"
+                                style="max-width: 100%; max-height: 100%; object-fit: contain; display: none;">
+                            <span id="preview-logo-placeholder"
+                                style="font-size: 0.72rem; opacity: 0.55; text-align: center; padding: 4px;">Sin
+                                logo</span>
+                        </div>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button type="button" id="btn-subir-logo-municipio" class="btn-primary">Seleccionar
+                                Imagen</button>
+                            <button type="button" id="btn-eliminar-logo-municipio" class="btn-secondary"
+                                style="display: none;">Quitar Logo</button>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- 1. Tarjetas KPI -->
                 <div class="kpi-grid" id="reporte-kpis">
                     <div class="kpi-box kpi-total">
@@ -163,6 +190,43 @@
                         <span class="kpi-label">Pendientes</span>
                         <span class="kpi-num" id="kpi-rep-pendientes">0</span>
                         <span class="kpi-sub" id="kpi-rep-pendientes-pct">0%</span>
+                    </div>
+                </div>
+
+                <!-- Mapa de Incidencias del Periodo -->
+                <div class="reporte-bloque">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border-input);">
+                        <div>
+                            <h3 style="margin: 0; border: none; padding: 0;">Mapa de Incidencias Georreferenciadas</h3>
+                            <small id="mapa-rep-contador" style="font-weight: 600; opacity: 0.75;">0 puntos
+                                visibles</small>
+                        </div>
+
+                        <div class="mapa-filtros-bar">
+                            <select id="mapa-filtro-auxilio" title="Filtrar puntos por tipo de auxilio"
+                                style="min-width: 190px; max-width: 240px;">
+                                <option value="TODOS">Todos los auxilios</option>
+                            </select>
+
+                            <div class="mapa-chips-grupo" id="mapa-chips-veracidad">
+                                <button type="button" class="mapa-chip active" data-categoria="REAL">
+                                    <span class="chip-dot" style="background:#10b981;"></span>Reales
+                                </button>
+                                <button type="button" class="mapa-chip active" data-categoria="FALSO">
+                                    <span class="chip-dot" style="background:#ef4444;"></span>Falsos
+                                </button>
+                                <button type="button" class="mapa-chip active" data-categoria="CANALIZADO">
+                                    <span class="chip-dot" style="background:#6366f1;"></span>Canalizados
+                                </button>
+                                <button type="button" class="mapa-chip active" data-categoria="PENDIENTE">
+                                    <span class="chip-dot" style="background:#f59e0b;"></span>Pendientes
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="mapa-reportes"
+                        style="height: 380px; width: 100%; border-radius: 8px; border: 1px solid var(--border-input); z-index: 1;">
                     </div>
                 </div>
 
@@ -316,7 +380,12 @@
     <script src="admin-utils.js"></script>
     <script src="admin-usuarios.js"></script>
     <script src="admin-catalogos.js"></script>
-    <script src="admin-estadisticas.js"></script>
+    <script src="estadisticas/stats-utils.js"></script>
+    <script src="estadisticas/stats-procesador.js"></script>
+    <script src="estadisticas/stats-mapa.js"></script>
+    <script src="estadisticas/stats-exportar.js"></script>
+    <script src="estadisticas/stats-main.js"></script>
+
     <script src="admin.js"></script>
 
 </body>

@@ -11,7 +11,10 @@ contextBridge.exposeInMainWorld('api', {
     cambiarEstadoUsuario: (id, estado) => ipcRenderer.invoke('cambiar-estado-usuario', id, estado),
     cambiarRolUsuario: (id, nuevoRol) => ipcRenderer.invoke('cambiar-rol-usuario', id, nuevoRol),
     exportarCSV: (contenido, nombreSugerido) => ipcRenderer.invoke('exportar-csv', contenido, nombreSugerido),
-    exportarPDF: (htmlContenido, nombreSugerido) => ipcRenderer.invoke('exportar-pdf', htmlContenido, nombreSugerido),
+    exportarPDF: (htmlContenido, nombreSugerido, rectMapa) => ipcRenderer.invoke('exportar-pdf', htmlContenido, nombreSugerido, rectMapa),
+    obtenerLogoMunicipio: () => ipcRenderer.invoke('obtener-logo-municipio'),
+    subirLogoMunicipio: () => ipcRenderer.invoke('subir-logo-municipio'),
+    eliminarLogoMunicipio: () => ipcRenderer.invoke('eliminar-logo-municipio'),
 
     // --- CATÁLOGOS DINÁMICOS ---
     obtenerCatalogos: () => ipcRenderer.invoke('obtener-catalogos'),
