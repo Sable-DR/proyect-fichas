@@ -1,14 +1,20 @@
+const fs = require('fs');
 const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
 const bcrypt = require('bcryptjs');
+const { app } = require('electron');
 
-const dbPath = path.join(__dirname, 'fichas.db');
+const baseDir = app.isPackaged ? app.getPath('userData') : __dirname;
+if (!fs.existsSync(baseDir)) {
+  fs.mkdirSync(baseDir, { recursive: true });
+}
+const dbPath = path.join(baseDir, 'fichas.db');
 
 const db = new sqlite3.Database(dbPath, (err) => {
   if (err) {
     console.error('Error al conectar con SQLite:', err.message);
   } else {
-    console.log('Conexion exitosa a SQLite');
+    console.log('Conexion exitosa a SQLite en:', dbPath);
     crearTablas();
   }
 });
@@ -482,15 +488,6 @@ function precargarCatalogos() {
   stmtColonia.finalize();
 
 }
-
-db.exec(`
-  UPDATE fichas
-  SET estado = 'CANALIZADO',
-      unidad = '',
-      colonia = '',
-      direccion = ''
-  WHERE UPPER(TRIM(unidad)) = 'CANALIZADO';
-`);
 
 module.exports = db;
 

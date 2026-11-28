@@ -1,18 +1,54 @@
 {
-  "name": "proyect-fichas",
+  "name": "signo-zaci",
+  "productName": "SIGNO ZACÍ",
   "version": "1.0.0",
+  "description": "Sistema Integral de Gestión de Novedades Operativas",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "rebuild": "electron-rebuild -f -w sqlite3"
+    "rebuild": "electron-rebuild -f -w sqlite3",
+    "dist": "electron-builder --win"
   },
-  "keywords": [],
+  "build": {
+    "appId": "mx.gob.valladolid.signozaci",
+    "productName": "SIGNO ZACÍ",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "**/*",
+      "!backups/**",
+      "!*.db"
+    ],
+    "asarUnpack": [
+      "node_modules/sqlite3/**/*"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  },
+  "keywords": [
+    "signo-zaci",
+    "novedades",
+    "operaciones",
+    "valladolid"
+  ],
   "author": "",
   "license": "ISC",
-  "description": "",
   "devDependencies": {
     "@electron/rebuild": "^4.0.3",
-    "electron": "^41.1.1"
+    "electron": "^41.1.1",
+    "electron-builder": "^25.1.8"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

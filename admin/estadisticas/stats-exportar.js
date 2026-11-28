@@ -92,7 +92,7 @@
 <meta charset="UTF-8">
 <title>Reporte Estadístico de Actividad - ${escaparHTML(r.etiqueta)}</title>
 <style>
-    @page { size: letter; margin: 14mm; }
+    @page { size: letter; margin: 12mm 14mm 18mm 14mm; }
     body {
         font-family: 'Segoe UI', Arial, sans-serif;
         color: #1f2937;

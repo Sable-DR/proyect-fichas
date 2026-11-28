@@ -108,34 +108,6 @@ header {
     z-index: 1;
 }
 
-.user-menu-btn {
-    background-color: transparent;
-    color: var(--text-main);
-    border: 1px solid var(--border-input);
-    padding: 8px 16px;
-    border-radius: 5px;
-    cursor: pointer;
-    font-size: 1rem;
-    font-weight: bold;
-}
-
-.dropdown-content {
-    display: none;
-    position: absolute;
-    right: 0;
-    top: 110%;
-    background-color: var(--bg-card);
-    min-width: 200px;
-    box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
-    border-radius: 8px;
-    border: 1px solid var(--border-input);
-    z-index: 1000;
-}
-
-.dropdown-content.show {
-    display: block;
-}
-
 .btn-submit {
     width: 100%;
     padding: 14px;
@@ -358,13 +330,15 @@ header {
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 12px;
+    width: 100%;
     margin-top: 5px;
 }
 
 .btn-group {
     display: flex;
     gap: 8px;
+    flex-shrink: 0;
 }
 
 .btn-filter {
@@ -386,8 +360,13 @@ header {
     border-color: var(--primary-color);
 }
 
+.search-box {
+    flex: 1;
+}
+
 .search-box input {
-    width: 280px;
+    width: 100%;
+    box-sizing: border-box;
     padding: 9px 12px;
     border: 1px solid var(--border-input);
     border-radius: 5px;
@@ -435,7 +414,6 @@ header {
     z-index: 1000;
 }
 
-/* Despliegue al pasar el cursor o al agregar la clase .show */
 .dropdown-content.show {
     display: block;
 }
@@ -462,63 +440,6 @@ header {
 .dropdown-content a.text-danger:hover {
     background-color: rgba(239, 68, 68, 0.12);
 }
-
-.date-box {
-    display: flex;
-    align-items: center;
-}
-
-.input-fecha-filtro {
-    background: var(--bg-card, #1e293b);
-    border: 1px solid var(--border-input, #374151);
-    height: 20px;
-    padding: 8px;
-    border-radius: 12px;
-    width: 20px;
-
-    cursor: pointer;
-    color-scheme: dark;
-    color: transparent;
-}
-
-.input-fecha-filtro::-webkit-datetime-edit {
-    display: none;
-}
-
-.input-fecha-filtro::-webkit-calendar-picker-indicator {
-    cursor: pointer;
-    filter: invert(1);
-    margin: 0;
-}
-
-.filter-controls {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    width: 100%;
-}
-
-.btn-group {
-    display: flex;
-    gap: 8px;
-    flex-shrink: 0;
-}
-
-.date-box {
-    flex-shrink: 0;
-}
-
-.search-box {
-    flex: 1;
-}
-
-.search-box input {
-    width: 100%;
-    box-sizing: border-box;
-}
-
-
-
 
 /* --- MODAL SELECTOR QUICK-PICK --- */
 .quickpick-overlay {
@@ -643,7 +564,6 @@ header {
     font-style: italic;
 }
 
-/* Scrollbar fluido dentro del modal */
 .quickpick-list::-webkit-scrollbar {
     width: 8px;
 }
@@ -656,7 +576,6 @@ header {
     background: #4b5563;
     border-radius: 4px;
 }
-
 
 /* --- BOTÓN DE REGISTRO RÁPIDO --- */
 .form-actions-group {
@@ -718,7 +637,8 @@ header {
     user-select: none;
 }
 
-.input-mes-filtro {
+.input-mes-filtro,
+.input-fecha-filtro {
     background: transparent;
     border: none;
     color: var(--text-main);
@@ -730,36 +650,24 @@ header {
     color-scheme: light;
 }
 
-body.dark-theme .input-mes-filtro {
+body.dark-theme .input-mes-filtro,
+body.dark-theme .input-fecha-filtro {
     color-scheme: dark;
 }
 
 .input-fecha-filtro {
-    background: transparent;
-    border: none;
     width: 22px;
     height: 22px;
     padding: 0;
-    border-radius: 4px;
-    cursor: pointer;
     color: transparent;
-    color-scheme: light;
 }
 
 .input-fecha-filtro::-webkit-datetime-edit {
     display: none;
 }
 
-.input-fecha-filtro::-webkit-calendar-picker-indicator {
+.input-fecha-filtro::-webkit-calendar-picker-indicator,
+.input-mes-filtro::-webkit-calendar-picker-indicator {
     cursor: pointer;
     margin: 0;
-    filter: none;
-}
-
-body.dark-theme .input-fecha-filtro {
-    color-scheme: dark;
-}
-
-body.dark-theme .input-fecha-filtro::-webkit-calendar-picker-indicator {
-    filter: invert(1);
 }

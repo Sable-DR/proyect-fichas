@@ -7,7 +7,7 @@
     --text-input: #000;
 }
 
-.logo { width: 120px; height: auto; margin-bottom: 1.5rem; }
+.logo { width: 120px; height: auto; margin-bottom: 0.75rem; }
 
 body.dark-theme {
     --bg-body: #111827;

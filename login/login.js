@@ -31,13 +31,13 @@ toggleLink.addEventListener('click', (e) => {
     modoRegistro = !modoRegistro;
 
     if (modoRegistro) {
-        tituloForm.textContent = 'Crear Cuenta';
+        if (tituloForm) tituloForm.textContent = 'Crear Cuenta';
         btnSubmit.textContent = 'Registrarse';
         toggleLink.textContent = '¿Ya tienes cuenta? Inicia sesión';
         inputNombreCompleto.style.display = 'block';
         inputNombreCompleto.required = true;
     } else {
-        tituloForm.textContent = 'Iniciar Sesión';
+        if (tituloForm) tituloForm.textContent = 'Iniciar Sesión';
         btnSubmit.textContent = 'Entrar';
         toggleLink.textContent = '¿No tienes cuenta? Regístrate aquí';
         inputNombreCompleto.style.display = 'none';
@@ -60,7 +60,7 @@ form.addEventListener('submit', async (e) => {
         if (response.success) {
             form.reset();
             modoRegistro = false;
-            tituloForm.textContent = 'Iniciar Sesión';
+            if (tituloForm) tituloForm.textContent = 'Iniciar Sesión';
             btnSubmit.textContent = 'Entrar';
             toggleLink.textContent = '¿No tienes cuenta? Regístrate aquí';
             inputNombreCompleto.style.display = 'none';

@@ -28,7 +28,8 @@ function generarRespaldoSQLite(rutaDestino) {
 // Respaldo automático diario al iniciar Electron (conserva los últimos 7)
 async function ejecutarRespaldoAutomatico() {
   try {
-    const carpetaBackups = path.join(__dirname, 'backups');
+    const baseDir = app.isPackaged ? app.getPath('userData') : __dirname;
+    const carpetaBackups = path.join(baseDir, 'backups');
     if (!fs.existsSync(carpetaBackups)) {
       fs.mkdirSync(carpetaBackups, { recursive: true });
     }
@@ -156,7 +157,15 @@ ipcMain.handle('exportar-pdf', async (event, htmlContenido, nombreSugerido, rect
 
     const pdfBuffer = await ventanaPDF.webContents.printToPDF({
       printBackground: true,
-      pageSize: 'Letter'
+      pageSize: 'Letter',
+      displayHeaderFooter: true,
+      headerTemplate: '<div></div>',
+      footerTemplate: `
+        <div style="width: 100%; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8.5px; color: #64748b; padding: 0 14mm; border-top: 1px solid #e2e8f0; padding-top: 4px; display: flex; justify-content: space-between; align-items: center;">
+          <span><strong style="color: #1e3a8a;">SIGNO ZACÍ</strong> • Sistema Integral de Gestión de Novedades Operativas</span>
+          <span>Página <span class="pageNumber"></span> de <span class="totalPages"></span></span>
+        </div>
+      `
     });
 
     fs.writeFileSync(filePath, pdfBuffer);
@@ -178,6 +187,8 @@ function createWindow() {
   const win = new BrowserWindow({
     width: 800,
     height: 600,
+    title: 'SIGNO ZACÍ',
+    icon: path.join(__dirname, 'assets', 'icon.ico'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -185,7 +196,7 @@ function createWindow() {
       spellcheck: true
     }
   });
-
+  win.removeMenu();
   // Menú contextual (clic derecho) con sugerencias ortográficas y edición
   win.webContents.on('context-menu', (event, params) => {
     const menu = new Menu();
