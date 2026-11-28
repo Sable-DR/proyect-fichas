@@ -39,6 +39,7 @@
             <h3>Nueva Ficha</h3>
             <form id="form-ficha">
 
+                <!-- 1. Recepción y hechos -->
                 <div class="form-row" style="display: flex; gap: 10px; margin-bottom: 1rem;">
                     <div class="form-group" style="margin-bottom: 0; flex: 1;">
                         <input type="date" id="fecha" required>
@@ -48,7 +49,6 @@
                     </div>
                 </div>
 
-                <!-- 1. TIPO DE AUXILIO PRIMERO -->
                 <div class="form-group">
                     <input type="text" id="tipo-auxilio" list="list-auxilios" placeholder="Tipo de auxilio..." required
                         autocomplete="off">
@@ -62,26 +62,11 @@
                 </div>
 
                 <div class="form-group">
-                    <input type="text" id="direccion" placeholder="Dirección exacta" required autocomplete="off">
-                </div>
-
-                <div class="form-group">
-                    <input type="text" id="colonia" list="list-colonias"
-                        placeholder="Colonia / Fraccionamiento / Comisaria..." required autocomplete="off">
-                    <datalist id="list-colonias"></datalist>
-                </div>
-
-                <div class="form-group">
                     <textarea id="descripcion" placeholder="Escribe la descripción aquí..." rows="3"
                         required></textarea>
                 </div>
 
-                <div class="form-group">
-                    <input type="text" id="unidad" list="list-unidades" placeholder="Unidad que atiende..." required
-                        autocomplete="off">
-                    <datalist id="list-unidades"></datalist>
-                </div>
-
+                <!-- 2. Clasificación del servicio -->
                 <div class="form-group">
                     <select id="estado" required>
                         <option value="PENDIENTE" selected>PENDIENTE</option>
@@ -94,8 +79,27 @@
                     <select id="veracidad" required></select>
                 </div>
 
-                <div id="map-formulario"
-                    style="height: 250px; width: 100%; border-radius: 8px; margin-bottom: 15px; border: 1px solid #4b5563;">
+                <!-- 3. Ubicación y despacho en campo (se bloquea en bloque si es Canalizado) -->
+                <div class="form-group">
+                    <input type="text" id="direccion" placeholder="Dirección exacta" required autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <input type="text" id="colonia" list="list-colonias"
+                        placeholder="Colonia / Fraccionamiento / Comisaria..." required autocomplete="off">
+                    <datalist id="list-colonias"></datalist>
+                </div>
+
+                <div class="form-group">
+                    <div id="map-formulario"
+                        style="height: 220px; width: 100%; border-radius: 8px; border: 1px solid #4b5563;">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <input type="text" id="unidad" list="list-unidades" placeholder="Unidad que atiende..." required
+                        autocomplete="off">
+                    <datalist id="list-unidades"></datalist>
                 </div>
 
                 <div class="form-actions-group">
@@ -151,7 +155,8 @@
 
                     <div class="date-box">
                         <label for="filtro-fecha" class="filtro-label">Día:</label>
-                        <input type="date" id="filtro-fecha" class="input-fecha-filtro" title="Filtrar por un día específico">
+                        <input type="date" id="filtro-fecha" class="input-fecha-filtro"
+                            title="Filtrar por un día específico">
                     </div>
 
                     <button type="button" id="btn-exportar-csv" class="btn-filter"
@@ -193,6 +198,7 @@
             <form id="form-editar-ficha">
                 <input type="hidden" id="edit-id">
 
+                <!-- 1. Recepción y hechos -->
                 <div class="form-row" style="display: flex; gap: 10px; margin-bottom: 1rem;">
                     <div class="form-group" style="flex: 1;">
                         <label>Fecha:</label>
@@ -215,6 +221,27 @@
                 </div>
 
                 <div class="form-group">
+                    <label>Descripción:</label>
+                    <textarea id="edit-descripcion" rows="3" required></textarea>
+                </div>
+
+                <!-- 2. Clasificación del servicio -->
+                <div class="form-group">
+                    <label>Estado:</label>
+                    <select id="edit-estado" required>
+                        <option value="PENDIENTE">PENDIENTE</option>
+                        <option value="LISTO">LISTO</option>
+                        <option value="CANALIZADO">CANALIZADO</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Veracidad del Reporte:</label>
+                    <select id="edit-veracidad" required></select>
+                </div>
+
+                <!-- 3. Ubicación y despacho en campo -->
+                <div class="form-group">
                     <label>Dirección Exacta:</label>
                     <input type="text" id="edit-direccion" required autocomplete="off">
                 </div>
@@ -233,27 +260,8 @@
                 </div>
 
                 <div class="form-group">
-                    <label>Descripción:</label>
-                    <textarea id="edit-descripcion" rows="3" required></textarea>
-                </div>
-
-                <div class="form-group">
                     <label>Unidad que Atiende:</label>
                     <input type="text" id="edit-unidad" list="list-unidades" required autocomplete="off">
-                </div>
-
-                <div class="form-group">
-                    <label>Estado:</label>
-                    <select id="edit-estado" required>
-                        <option value="PENDIENTE">PENDIENTE</option>
-                        <option value="LISTO">LISTO</option>
-                        <option value="CANALIZADO">CANALIZADO</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label>Veracidad del Reporte:</label>
-                    <select id="edit-veracidad" required></select>
                 </div>
 
                 <button type="submit" class="btn-submit" style="margin-top: 15px;">Guardar Cambios</button>

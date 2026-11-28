@@ -101,6 +101,54 @@
         document.getElementById('count-total').textContent = '0';
     }
 
+    function sincronizarCamposCanalizado(prefijo = '') {
+        const selectEstado = document.getElementById(`${prefijo}estado`);
+        const selectVeracidad = document.getElementById(`${prefijo}veracidad`);
+
+        const esCanalizado =
+            selectEstado?.value === 'CANALIZADO' ||
+            selectVeracidad?.value === 'Canalizado';
+
+        const idsCampos = ['unidad', 'colonia', 'direccion'];
+
+        idsCampos.forEach(nombre => {
+            const idCompleto = `${prefijo}${nombre}`;
+            const input = document.getElementById(idCompleto);
+            if (!input) return;
+
+            if (esCanalizado) {
+                if (input.dataset.placeholderOriginal === undefined) {
+                    input.dataset.placeholderOriginal = input.placeholder || '';
+                }
+                if (input.dataset.eraRequired === undefined) {
+                    input.dataset.eraRequired = input.hasAttribute('required') ? 'true' : 'false';
+                }
+                input.value = '';
+                input.disabled = true;
+                input.removeAttribute('required');
+                input.placeholder = 'No aplica (Canalizado)';
+            } else {
+                input.disabled = false;
+                if (input.dataset.placeholderOriginal !== undefined) {
+                    input.placeholder = input.dataset.placeholderOriginal;
+                }
+                if (input.dataset.eraRequired === 'true') {
+                    input.setAttribute('required', '');
+                }
+            }
+        });
+
+        const mapaEl = document.getElementById(prefijo === 'edit-' ? 'map-edicion' : 'map-formulario');
+        if (mapaEl) {
+            mapaEl.style.pointerEvents = esCanalizado ? 'none' : 'auto';
+            mapaEl.style.opacity = esCanalizado ? '0.45' : '1';
+        }
+
+        if (esCanalizado && prefijo === '') {
+            resetearMapaFormulario();
+        }
+    }
+
     function crearTarjetaFicha(ficha) {
         const tarjeta = document.createElement('div');
         const estadoClase = ficha.estado ? ficha.estado.toLowerCase() : 'pendiente';
@@ -135,11 +183,15 @@
             veracidadColor = '#f59e0b';
         }
 
+        const esCanalizado = ficha.veracidad === 'Canalizado' || ficha.estado === 'CANALIZADO';
         const fechaMostrar = ficha.fecha || (ficha.fecha_creacion ? new Date(ficha.fecha_creacion).toLocaleDateString() : 'Sin fecha');
         const horaMostrar = ficha.hora || 'Sin hora';
-        const direccionMostrar = ficha.direccion || 'Sin dirección';
-        const coloniaMostrar = ficha.colonia || 'Sin colonia';
-        const unidadMostrar = ficha.unidad || 'Sin unidad';
+        const ubicacionMostrar = esCanalizado
+            ? 'No aplica (Canalizado)'
+            : `${ficha.direccion || 'Sin dirección'}, ${ficha.colonia || 'Sin colonia'}`;
+        const unidadMostrar = esCanalizado
+            ? 'No aplica (Canalizado)'
+            : (ficha.unidad || 'Sin unidad');
         const estadoMostrar = ficha.estado || 'PENDIENTE';
 
         tarjeta.innerHTML = `
@@ -153,7 +205,7 @@
                     ${veracidadText}
                 </p>
                 <p style="margin: 3px 0;"><strong>Fecha/Hora:</strong> ${fechaMostrar} a las ${horaMostrar}</p>
-                <p style="margin: 3px 0;"><strong>Ubicación:</strong> ${direccionMostrar}, ${coloniaMostrar}</p>
+                <p style="margin: 3px 0;"><strong>Ubicación:</strong> ${ubicacionMostrar}</p>
                 <p style="margin: 3px 0;"><strong>Atiende:</strong> ${unidadMostrar}</p>
                 <p class="desc-text-corta">${ficha.descripcion}</p>
             </div>
@@ -322,6 +374,8 @@
             document.getElementById('edit-veracidad').value = ficha.veracidad || 'Verdadera';
         }
 
+        sincronizarCamposCanalizado('edit-');
+
         document.getElementById('modal-ficha').style.display = 'none';
         document.getElementById('modal-editar-ficha').style.display = 'flex';
 
@@ -333,6 +387,7 @@
         const contenido = document.getElementById('contenido-modal-ficha');
         const tituloAux = ficha.tipoAuxilio || ficha.tipo || ficha.titulo || 'Sin tipo';
         const tieneCoordenadas = ficha.latitud && ficha.longitud;
+        const esCanalizado = ficha.veracidad === 'Canalizado' || ficha.estado === 'CANALIZADO';
         const urlGoogleMaps = tieneCoordenadas
             ? `https://www.google.com/maps?q=${ficha.latitud},${ficha.longitud}`
             : null;
@@ -347,9 +402,9 @@
             <p><strong>Estado:</strong> ${ficha.estado}</p>
             <p><strong>Veracidad:</strong> ${ficha.veracidad}</p>
             <p><strong>Fecha/Hora:</strong> ${ficha.fecha} a las ${ficha.hora}</p>
-            <p><strong>Ubicación:</strong> ${ficha.direccion}, ${ficha.colonia}</p>
+            <p><strong>Ubicación:</strong> ${esCanalizado ? 'No aplica (Canalizado)' : `${ficha.direccion || 'Sin dirección'}, ${ficha.colonia || 'Sin colonia'}`}</p>
             <p><strong>Reporte por:</strong> ${ficha.medio}</p>
-            <p><strong>Atiende:</strong> ${ficha.unidad}</p>
+            <p><strong>Atiende:</strong> ${esCanalizado ? 'No aplica (Canalizado)' : (ficha.unidad || 'Sin unidad')}</p>
             <p><strong>Descripción:</strong></p>
             <div style="background: var(--hover-sidebar); padding: 10px; border-radius: 6px; margin-bottom: 10px;">
                 ${ficha.descripcion}
@@ -372,13 +427,16 @@
         `;
 
         document.getElementById('btn-copiar-completo-modal').addEventListener('click', async () => {
+            const dirTexto = esCanalizado ? 'No aplica (Canalizado)' : (ficha.direccion || 'Sin dirección');
+            const uniTexto = esCanalizado ? 'No aplica (Canalizado)' : (ficha.unidad || 'Sin unidad');
+
             const lineasCompletas = `*${tituloAux}*
 
 *FECHA:* ${ficha.fecha}
 *HORA:* ${ficha.hora}
-*DIRECCIÓN:* ${ficha.direccion}
+*DIRECCIÓN:* ${dirTexto}
 *MEDIO DEL REPORTE:* ${ficha.medio}
-*UNIDAD QUE VERIFICA:* ${ficha.unidad}
+*UNIDAD QUE VERIFICA:* ${uniTexto}
 
 *DESCRIPCIÓN DE LOS HECHOS:*
 
@@ -406,9 +464,13 @@ ${urlGoogleMaps || 'No asignado'}`;
         });
 
         document.getElementById('btn-copiar-desde-modal').addEventListener('click', async () => {
+            const ubicacionTexto = esCanalizado
+                ? 'Reporte canalizado,'
+                : `${ficha.direccion || ''}, ${ficha.colonia || ''}`;
+
             const textoACopiar = `${ficha.hora} Horas, ${tituloAux}
 
-${ficha.direccion}, ${ficha.colonia} Reporta ${ficha.medio} ${ficha.descripcion}`;
+${ubicacionTexto} Reporta ${ficha.medio} ${ficha.descripcion}`;
 
             try {
                 await navigator.clipboard.writeText(textoACopiar);
@@ -500,6 +562,14 @@ ${ficha.direccion}, ${ficha.colonia} Reporta ${ficha.medio} ${ficha.descripcion}
     }
 
     function inicializarEventosModalesYFormularios() {
+        // Sincronizar campos cuando el estado/veracidad sea Canalizado
+        ['estado', 'veracidad'].forEach(id => {
+            document.getElementById(id)?.addEventListener('change', () => sincronizarCamposCanalizado(''));
+        });
+        ['edit-estado', 'edit-veracidad'].forEach(id => {
+            document.getElementById(id)?.addEventListener('change', () => sincronizarCamposCanalizado('edit-'));
+        });
+
         // Botón Exportar CSV
         const btnExportarCSV = document.getElementById('btn-exportar-csv');
         if (btnExportarCSV) {
@@ -552,20 +622,24 @@ ${ficha.direccion}, ${ficha.colonia} Reporta ${ficha.medio} ${ficha.descripcion}
             formEditarFicha.addEventListener('submit', async (e) => {
                 e.preventDefault();
 
+                const editEstado = document.getElementById('edit-estado').value;
+                const editVeracidad = document.getElementById('edit-veracidad').value;
+                const esCanalizado = editEstado === 'CANALIZADO' || editVeracidad === 'Canalizado';
+
                 const fichaActualizada = {
                     id: document.getElementById('edit-id').value,
                     fecha: document.getElementById('edit-fecha').value,
                     hora: document.getElementById('edit-hora').value,
                     tipoAuxilio: document.getElementById('edit-tipo-auxilio').value,
                     medio: document.getElementById('edit-medio-reporte').value,
-                    direccion: document.getElementById('edit-direccion').value,
-                    colonia: document.getElementById('edit-colonia').value,
+                    direccion: esCanalizado ? '' : document.getElementById('edit-direccion').value,
+                    colonia: esCanalizado ? '' : document.getElementById('edit-colonia').value,
                     descripcion: document.getElementById('edit-descripcion').value,
-                    unidad: document.getElementById('edit-unidad').value,
-                    estado: document.getElementById('edit-estado').value,
-                    veracidad: document.getElementById('edit-veracidad').value,
-                    latitud: state.fichaEditandoActual ? state.fichaEditandoActual.latitud : '',
-                    longitud: state.fichaEditandoActual ? state.fichaEditandoActual.longitud : ''
+                    unidad: esCanalizado ? '' : document.getElementById('edit-unidad').value,
+                    estado: editEstado,
+                    veracidad: editVeracidad,
+                    latitud: esCanalizado ? '' : (state.fichaEditandoActual ? state.fichaEditandoActual.latitud : ''),
+                    longitud: esCanalizado ? '' : (state.fichaEditandoActual ? state.fichaEditandoActual.longitud : '')
                 };
 
                 const respuesta = await window.api.actualizarFicha(fichaActualizada);
@@ -604,6 +678,7 @@ ${ficha.direccion}, ${ficha.colonia} Reporta ${ficha.medio} ${ficha.descripcion}
                 const fDir = document.getElementById('direccion').value;
                 const fCol = document.getElementById('colonia').value;
                 const fVerdad = document.getElementById('veracidad').value;
+                const esCanalizado = fEstado === 'CANALIZADO' || fVerdad === 'Canalizado';
 
                 if (!fTipo.trim()) {
                     mostrarNotificacion('Selecciona el Tipo de Auxilio.', 'warning');
@@ -615,21 +690,33 @@ ${ficha.direccion}, ${ficha.colonia} Reporta ${ficha.medio} ${ficha.descripcion}
                     abrirQuickPick('Medio de Reporte', 'medios', 'medio-reporte');
                     return;
                 }
-                if (!fCol.trim()) {
+                if (!esCanalizado && !fCol.trim()) {
                     mostrarNotificacion('Selecciona la Colonia o Comisaría.', 'warning');
                     abrirQuickPick('Colonia o Comisaría', 'colonias', 'colonia');
                     return;
                 }
-                if (!fUnidad.trim()) {
+                if (!esCanalizado && !fUnidad.trim()) {
                     mostrarNotificacion('Selecciona la Unidad que Atiende.', 'warning');
                     abrirQuickPick('Unidad que Atiende', 'unidades', 'unidad');
                     return;
                 }
 
                 const respuesta = await window.api.guardarFicha(
-                    state.userId, fTipo, fDesc, fTipo, fUnidad, fEstado,
-                    fFecha, fHora, fMedio, fDir, fCol, fVerdad, nombreParaGuardar,
-                    state.latSelected.toString(), state.lngSelected.toString()
+                    state.userId,
+                    fTipo,
+                    fDesc,
+                    fTipo,
+                    esCanalizado ? '' : fUnidad,
+                    fEstado,
+                    fFecha,
+                    fHora,
+                    fMedio,
+                    esCanalizado ? '' : fDir,
+                    esCanalizado ? '' : fCol,
+                    fVerdad,
+                    nombreParaGuardar,
+                    esCanalizado ? '' : state.latSelected.toString(),
+                    esCanalizado ? '' : state.lngSelected.toString()
                 );
 
                 if (respuesta.success) {
@@ -639,7 +726,7 @@ ${ficha.direccion}, ${ficha.colonia} Reporta ${ficha.medio} ${ficha.descripcion}
 
                     if (document.getElementById('estado')) document.getElementById('estado').value = 'PENDIENTE';
                     actualizarOpcionesVeracidad();
-
+                    sincronizarCamposCanalizado('');
                     const inputMes = document.getElementById('filtro-mes');
                     if (esPrivilegiado && inputMes && fFecha && fFecha.length >= 7) {
                         inputMes.value = fFecha.substring(0, 7);
@@ -689,16 +776,27 @@ ${ficha.direccion}, ${ficha.colonia} Reporta ${ficha.medio} ${ficha.descripcion}
 
                         if (document.getElementById('estado')) document.getElementById('estado').value = 'PENDIENTE';
                         actualizarOpcionesVeracidad();
+                        sincronizarCamposCanalizado('');
 
-                        const inputMes = document.getElementById('filtro-mes');
-                        if (esPrivilegiado && inputMes && fFecha && fFecha.length >= 7) {
-                            inputMes.value = fFecha.substring(0, 7);
+                        if (respuesta.success) {
+                            formFicha.reset();
+                            resetearMapaFormulario();
+                            setFechaHoraActuales();
+
+                            if (document.getElementById('estado')) document.getElementById('estado').value = 'PENDIENTE';
+                            actualizarOpcionesVeracidad();
+                            sincronizarCamposCanalizado(''); // <-- Agregar esta línea
+
+                            const inputMes = document.getElementById('filtro-mes');
+                            if (esPrivilegiado && inputMes && fFecha && fFecha.length >= 7) {
+                                inputMes.value = fFecha.substring(0, 7);
+                            }
+
+                            mostrarNotificacion('Ficha rápida registrada como PENDIENTE.', 'success');
+                            cargarFichas();
+                        } else {
+                            mostrarNotificacion('Error al guardar registro rápido: ' + respuesta.message, 'error');
                         }
-
-                        mostrarNotificacion('Ficha rápida registrada como PENDIENTE.', 'success');
-                        cargarFichas();
-                    } else {
-                        mostrarNotificacion('Error al guardar registro rápido: ' + respuesta.message, 'error');
                     }
                 });
             }

@@ -77,7 +77,7 @@
             if (esCanalizada) canalizados++;
             if (esPendiente) pendientes++;
 
-            // 1. Tipo de Auxilio
+            // 1. Tipo de Auxilio (ESTE SE QUEDA IGUAL)
             const aux = (f.tipo_auxilio || f.tipoAuxilio || f.titulo || 'Sin especificar').trim();
             if (!mapAuxilios.has(aux)) {
                 mapAuxilios.set(aux, { nombre: aux, total: 0, reales: 0, falsos: 0, canalizados: 0, pendientes: 0 });
@@ -89,27 +89,31 @@
             if (esCanalizada) itemAux.canalizados++;
             if (esPendiente) itemAux.pendientes++;
 
-            // 2. Colonia
-            const col = (f.colonia || 'Sin colonia').trim();
-            if (!mapColonias.has(col)) {
-                mapColonias.set(col, { nombre: col, total: 0, reales: 0, falsos: 0 });
+            // 2. Colonia  <-- REEMPLAZA DESDE AQUÍ
+            if (!esCanalizada) {
+                const col = (f.colonia || 'Sin colonia').trim();
+                if (!mapColonias.has(col)) {
+                    mapColonias.set(col, { nombre: col, total: 0, reales: 0, falsos: 0 });
+                }
+                const itemCol = mapColonias.get(col);
+                itemCol.total++;
+                if (esReal) itemCol.reales++;
+                if (esFalsa) itemCol.falsos++;
             }
-            const itemCol = mapColonias.get(col);
-            itemCol.total++;
-            if (esReal) itemCol.reales++;
-            if (esFalsa) itemCol.falsos++;
 
-            // 3. Unidad
-            const uni = (f.unidad || 'Sin unidad').trim();
-            if (!mapUnidades.has(uni)) {
-                mapUnidades.set(uni, { nombre: uni, total: 0, reales: 0, falsos: 0 });
+            // 3. Unidad   <-- HASTA AQUÍ
+            const uniRaw = (f.unidad || '').trim();
+            if (!esCanalizada && uniRaw && uniRaw.toUpperCase() !== 'CANALIZADO') {
+                if (!mapUnidades.has(uniRaw)) {
+                    mapUnidades.set(uniRaw, { nombre: uniRaw, total: 0, reales: 0, falsos: 0 });
+                }
+                const itemUni = mapUnidades.get(uniRaw);
+                itemUni.total++;
+                if (esReal) itemUni.reales++;
+                if (esFalsa) itemUni.falsos++;
             }
-            const itemUni = mapUnidades.get(uni);
-            itemUni.total++;
-            if (esReal) itemUni.reales++;
-            if (esFalsa) itemUni.falsos++;
 
-            // 4. Medio
+            // 4. Medio (ESTE Y LOS SIGUIENTES SE QUEDAN IGUAL)
             const med = (f.medio || 'Sin especificar').trim();
             mapMedios.set(med, (mapMedios.get(med) || 0) + 1);
 

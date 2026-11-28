@@ -133,8 +133,7 @@ function crearSuperAdminPorDefecto() {
 function precargarCatalogos() {
 
   const unidades =
-    ['CANALIZADO',
-      'ELEMENTO POLICIAL PIE TIERRA',
+    ['ELEMENTO POLICIAL PIE TIERRA',
       'AMBULANCIA DE TRASLADO 673',
       'AMBULANCIA DE TRASLADO 094',
       'VM001',
@@ -381,8 +380,7 @@ function precargarCatalogos() {
   stmtMedios.finalize();
 
   const coloniasIniciales =
-    ['CANALIZADO',
-      'Avenida 4 de Junio',
+    ['Avenida 4 de Junio',
       'Avenida Victor Cervera Pacheco',
       'Avenida Zacihual',
       'Avenida de los Frailes',
@@ -484,6 +482,15 @@ function precargarCatalogos() {
   stmtColonia.finalize();
 
 }
+
+db.exec(`
+  UPDATE fichas
+  SET estado = 'CANALIZADO',
+      unidad = '',
+      colonia = '',
+      direccion = ''
+  WHERE UPPER(TRIM(unidad)) = 'CANALIZADO';
+`);
 
 module.exports = db;
 
