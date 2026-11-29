@@ -149,6 +149,7 @@ ipcMain.handle('exportar-pdf', async (event, htmlContenido, nombreSugerido, rect
     ventanaPDF = new BrowserWindow({
       show: false,
       webPreferences: {
+        devTools: !app.isPackaged,
         offscreen: true
       }
     });
@@ -196,8 +197,11 @@ function createWindow() {
       spellcheck: true
     }
   });
-  win.removeMenu();
-  // Menú contextual (clic derecho) con sugerencias ortográficas y edición
+
+  if (app.isPackaged) {
+    win.removeMenu();
+  }
+
   win.webContents.on('context-menu', (event, params) => {
     const menu = new Menu();
 

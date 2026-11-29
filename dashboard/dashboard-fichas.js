@@ -503,6 +503,39 @@ ${ubicacionTexto} Reporta ${ficha.medio} ${ficha.descripcion}`;
         }
     }
 
+    function abrirModalEdicion(ficha) {
+        state.fichaEditandoActual = ficha;
+
+        const limpiarPendiente = (valor) => {
+            if (!valor) return '';
+            return valor.trim().toUpperCase() === 'PENDIENTE' ? '' : valor;
+        };
+
+        document.getElementById('edit-id').value = ficha.id;
+        document.getElementById('edit-fecha').value = ficha.fecha;
+        document.getElementById('edit-hora').value = ficha.hora;
+        document.getElementById('edit-tipo-auxilio').value = limpiarPendiente(ficha.tipoAuxilio || ficha.tipo || ficha.titulo);
+        document.getElementById('edit-medio-reporte').value = limpiarPendiente(ficha.medio);
+        document.getElementById('edit-direccion').value = limpiarPendiente(ficha.direccion);
+        document.getElementById('edit-colonia').value = limpiarPendiente(ficha.colonia);
+        document.getElementById('edit-descripcion').value = limpiarPendiente(ficha.descripcion);
+        document.getElementById('edit-unidad').value = limpiarPendiente(ficha.unidad);
+
+        const selectEstado = document.getElementById('edit-estado');
+        selectEstado.value = ficha.estado || 'PENDIENTE';
+
+        actualizarOpcionesVeracidadEdit();
+
+        if (ficha.estado === 'LISTO') {
+            document.getElementById('edit-veracidad').value = ficha.veracidad || 'Verdadera';
+        }
+
+        document.getElementById('modal-ficha').style.display = 'none';
+        document.getElementById('modal-editar-ficha').style.display = 'flex';
+
+        initOCentrarMapaEdicion(ficha.latitud, ficha.longitud);
+    }
+
     function inicializarEventosModalesYFormularios() {
         // Botón Exportar CSV
         const btnExportarCSV = document.getElementById('btn-exportar-csv');
@@ -512,6 +545,13 @@ ${ubicacionTexto} Reporta ${ficha.medio} ${ficha.descripcion}`;
 
         // Cierre unificado de modales
         document.addEventListener('click', (e) => {
+
+            const modalConfirmar = document.getElementById('modal-confirmar-guardado');
+            if (e.target.closest('#modal-confirmar-guardado') ||
+                (modalConfirmar && window.getComputedStyle(modalConfirmar).display !== 'none')) {
+                return;
+            }
+
             const clicEnCerrar = e.target.closest('.modal-close-btn, #btn-cerrar-modal, #btn-cerrar-modal-ficha, #btn-cerrar-modal-editar');
 
             const modalDetalles = document.getElementById('modal-ficha');
@@ -537,6 +577,9 @@ ${ubicacionTexto} Reporta ${ficha.medio} ${ficha.descripcion}`;
             const quickPick = document.getElementById('quickpick-modal');
             if (quickPick && quickPick.classList.contains('active')) return;
 
+            const modalConfirmar = document.getElementById('modal-confirmar-guardado');
+            if (modalConfirmar && window.getComputedStyle(modalConfirmar).display !== 'none') return;
+
             const modalEditar = document.getElementById('modal-editar-ficha');
             if (modalEditar && window.getComputedStyle(modalEditar).display !== 'none') {
                 modalEditar.style.display = 'none';
@@ -559,6 +602,20 @@ ${ubicacionTexto} Reporta ${ficha.medio} ${ficha.descripcion}`;
                 const editDir = document.getElementById('edit-direccion').value;
                 const editCol = document.getElementById('edit-colonia').value;
                 const editUnidad = document.getElementById('edit-unidad').value;
+
+                const editTipo = document.getElementById('edit-tipo-auxilio').value;
+                const editMedio = document.getElementById('edit-medio-reporte').value;
+
+                if (!editTipo.trim()) {
+                    mostrarNotificacion('Selecciona el Tipo de Auxilio.', 'warning');
+                    abrirQuickPick('Tipo de Auxilio', 'auxilios', 'edit-tipo-auxilio');
+                    return;
+                }
+                if (!editMedio.trim()) {
+                    mostrarNotificacion('Selecciona el Medio de Reporte.', 'warning');
+                    abrirQuickPick('Medio de Reporte', 'medios', 'edit-medio-reporte');
+                    return;
+                }
 
                 const faltantes = [];
                 if (!editDir.trim()) faltantes.push('Dirección');
