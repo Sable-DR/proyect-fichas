@@ -94,27 +94,6 @@ function crearTablas() {
   });
 }
 
-function crearUsuarioPorDefecto() {
-  db.get("SELECT * FROM usuarios WHERE username = 'admin'", (err, row) => {
-    if (err) {
-      console.error(err.message);
-      return;
-    }
-    if (!row) {
-      const salt = bcrypt.genSaltSync(10);
-      const hash = bcrypt.hashSync('12345', salt);
-      const insertSql = "INSERT INTO usuarios (username, nombre_completo, password, rol) VALUES (?, ?, ?, ?)";
-      db.run(insertSql, ['admin', 'Administrador del Sistema', hash, 'admin'], (err) => {
-        if (err) {
-          console.error('Error al insertar el usuario por defecto:', err.message);
-        } else {
-          console.log('¡Usuario admin creado! Login: admin / Pass: 12345');
-        }
-      });
-    }
-  });
-}
-
 function crearSuperAdminPorDefecto() {
   db.get("SELECT * FROM usuarios WHERE username = 'superadmin'", (err, row) => {
     if (err) {
@@ -130,6 +109,27 @@ function crearSuperAdminPorDefecto() {
           console.error('Error al crear el superadmin por defecto:', err.message);
         } else {
           console.log('¡SuperAdmin creado! Login: superadmin / Pass: super123');
+        }
+      });
+    }
+  });
+}
+
+function crearUsuarioPorDefecto() {
+  db.get("SELECT * FROM usuarios WHERE username = 'admin'", (err, row) => {
+    if (err) {
+      console.error(err.message);
+      return;
+    }
+    if (!row) {
+      const salt = bcrypt.genSaltSync(10);
+      const hash = bcrypt.hashSync('12345', salt);
+      const insertSql = "INSERT INTO usuarios (username, nombre_completo, password, rol) VALUES (?, ?, ?, ?)";
+      db.run(insertSql, ['admin', 'Administrador del Sistema', hash, 'admin'], (err) => {
+        if (err) {
+          console.error('Error al insertar el usuario por defecto:', err.message);
+        } else {
+          console.log('¡Usuario admin creado! Login: admin / Pass: 12345');
         }
       });
     }
