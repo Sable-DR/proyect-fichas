@@ -30,4 +30,6 @@ contextBridge.exposeInMainWorld('api', {
 
     // --- RESPALDO DE BASE DE DATOS ---
     respaldarBD: () => ipcRenderer.invoke('respaldar-bd'),
+    restaurarBD: () => ipcRenderer.invoke('restaurar-bd'),
+    reiniciarApp: () => ipcRenderer.send('reiniciar-app'),
 });

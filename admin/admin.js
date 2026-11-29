@@ -33,7 +33,39 @@ const tabUsuarios = document.getElementById('tab-usuarios');
 const tabConfig = document.getElementById('tab-configuracion');
 const tabReportes = document.getElementById('tab-reportes');
 const btnRespaldar = document.getElementById('btn-respaldar-db');
+const btnRestaurarDB = document.getElementById('btn-restaurar-db');
+btnRestaurarDB?.addEventListener('click', (e) => {
+    e.preventDefault();
 
+    const modalConfirm = document.getElementById('modal-confirm');
+    const titulo = document.getElementById('confirm-titulo');
+    const mensaje = document.getElementById('confirm-mensaje');
+    const btnCancelar = document.getElementById('confirm-btn-cancelar');
+    const btnAceptar = document.getElementById('confirm-btn-aceptar');
+
+    titulo.textContent = 'Restaurar Base de Datos';
+    mensaje.textContent = 'Se reemplazarán los datos actuales con el archivo de respaldo que elijas (se guardará una copia de seguridad automática antes). La aplicación se reiniciará al finalizar. ¿Deseas continuar?';
+    modalConfirm.style.display = 'flex';
+
+    const cerrar = () => { modalConfirm.style.display = 'none'; };
+
+    btnCancelar.onclick = cerrar;
+    btnAceptar.onclick = async () => {
+        cerrar();
+        const res = await window.api.restaurarBD();
+
+        if (res.canceled) return;
+
+        if (res.success) {
+            window.AdminUtils.mostrarToast('Base de datos restaurada correctamente. Reiniciando sistema...', 'success');
+            setTimeout(() => {
+                window.api.reiniciarApp();
+            }, 1500);
+        } else {
+            window.AdminUtils.mostrarToast('Error al restaurar: ' + res.message, 'error');
+        }
+    };
+});
 const cardUsuarios = document.getElementById('card-usuarios');
 const cardConfig = document.getElementById('card-configuracion');
 const cardReportes = document.getElementById('card-reportes');

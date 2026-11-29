@@ -80,6 +80,69 @@ ipcMain.handle('respaldar-bd', async (event) => {
   }
 });
 
+ipcMain.handle('restaurar-bd', async (event) => {
+  try {
+    const ventanaActual = BrowserWindow.fromWebContents(event.sender);
+    const baseDir = app.isPackaged ? app.getPath('userData') : __dirname;
+    const carpetaBackups = path.join(baseDir, 'backups');
+    const rutaDBActiva = path.join(baseDir, 'fichas.db');
+
+    const { canceled, filePaths } = await dialog.showOpenDialog(ventanaActual, {
+      title: 'Seleccionar respaldo de base de datos (.db)',
+      defaultPath: fs.existsSync(carpetaBackups) ? carpetaBackups : app.getPath('documents'),
+      properties: ['openFile'],
+      filters: [{ name: 'Base de datos SQLite', extensions: ['db'] }]
+    });
+
+    if (canceled || !filePaths.length) {
+      return { success: false, canceled: true };
+    }
+
+    const archivoSeleccionado = filePaths[0];
+
+    // 1. Verificar que realmente sea un archivo SQLite válido (cabecera de 16 bytes)
+    const fd = fs.openSync(archivoSeleccionado, 'r');
+    const buffer = Buffer.alloc(16);
+    fs.readSync(fd, buffer, 0, 16, 0);
+    fs.closeSync(fd);
+
+    if (buffer.toString('utf8') !== 'SQLite format 3\0') {
+      return { success: false, message: 'El archivo seleccionado no es una base de datos SQLite válida.' };
+    }
+
+    // 2. Crear respaldo de seguridad previo antes de sobrescribir
+    if (!fs.existsSync(carpetaBackups)) {
+      fs.mkdirSync(carpetaBackups, { recursive: true });
+    }
+    const marcaTiempo = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    const respaldoPrevio = path.join(carpetaBackups, `pre_restauracion_${marcaTiempo}.db`);
+    await generarRespaldoSQLite(respaldoPrevio);
+
+    // 3. Cerrar la conexión actual para liberar fichas.db en Windows
+    await new Promise((resolve, reject) => {
+      db.close((err) => (err ? reject(err) : resolve()));
+    });
+
+    // 4. Reemplazar el archivo activo y limpiar temporales WAL/SHM si existen
+    fs.copyFileSync(archivoSeleccionado, rutaDBActiva);
+    for (const ext of ['-wal', '-shm']) {
+      if (fs.existsSync(rutaDBActiva + ext)) {
+        fs.unlinkSync(rutaDBActiva + ext);
+      }
+    }
+
+    return { success: true };
+  } catch (error) {
+    console.error('Error al restaurar BD:', error);
+    return { success: false, message: error.message };
+  }
+});
+
+ipcMain.on('reiniciar-app', () => {
+  app.relaunch();
+  app.quit();
+});
+
 ipcMain.handle('exportar-csv', async (event, contenido, nombreSugerido) => {
   try {
     const ventanaActual = BrowserWindow.fromWebContents(event.sender);
