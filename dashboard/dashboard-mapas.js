@@ -25,12 +25,21 @@
             const position = markerForm.getLatLng();
             state.latSelected = position.lat;
             state.lngSelected = position.lng;
+            state.ubicacionConfirmada = true;
+        });
+
+        mapForm.on('click', (e) => {
+            state.latSelected = e.latlng.lat;
+            state.lngSelected = e.latlng.lng;
+            state.ubicacionConfirmada = true;
+            markerForm.setLatLng(e.latlng);
         });
     }
 
     function resetearMapaFormulario() {
         state.latSelected = 20.6896;
         state.lngSelected = -88.2015;
+        state.ubicacionConfirmada = false;
         if (markerForm && mapForm) {
             markerForm.setLatLng([state.latSelected, state.lngSelected]);
             mapForm.setView([state.latSelected, state.lngSelected], 14);
@@ -38,9 +47,12 @@
     }
 
     function initOCentrarMapaEdicion(lat, lng) {
+        const tieneCoordsValidas = Boolean(parseFloat(lat) && parseFloat(lng));
         const latNum = parseFloat(lat) || 20.6896;
         const lngNum = parseFloat(lng) || -88.2015;
-        const zoomNivel = (parseFloat(lat) && parseFloat(lng)) ? 15 : 14;
+        const zoomNivel = tieneCoordsValidas ? 15 : 14;
+
+        state.ubicacionConfirmada = tieneCoordsValidas;
 
         if (!mapEdit) {
             mapEdit = L.map('map-edicion').setView([latNum, lngNum], zoomNivel);
@@ -56,9 +68,19 @@
 
             markerEdit.on('dragend', () => {
                 const posicion = markerEdit.getLatLng();
+                state.ubicacionConfirmada = true;
                 if (state.fichaEditandoActual) {
                     state.fichaEditandoActual.latitud = posicion.lat.toString();
                     state.fichaEditandoActual.longitud = posicion.lng.toString();
+                }
+            });
+
+            mapEdit.on('click', (e) => {
+                state.ubicacionConfirmada = true;
+                markerEdit.setLatLng(e.latlng);
+                if (state.fichaEditandoActual) {
+                    state.fichaEditandoActual.latitud = e.latlng.lat.toString();
+                    state.fichaEditandoActual.longitud = e.latlng.lng.toString();
                 }
             });
         } else {
@@ -99,6 +121,7 @@
             if (coords) {
                 state.latSelected = coords.lat;
                 state.lngSelected = coords.lng;
+                state.ubicacionConfirmada = true;
                 if (markerForm && mapForm) {
                     markerForm.setLatLng([coords.lat, coords.lng]);
                     mapForm.setView([coords.lat, coords.lng], 15);
@@ -117,6 +140,7 @@
         try {
             const coords = await geocodificarColonia(nombreColonia);
             if (coords) {
+                state.ubicacionConfirmada = true;
                 state.fichaEditandoActual.latitud = coords.lat.toString();
                 state.fichaEditandoActual.longitud = coords.lng.toString();
 

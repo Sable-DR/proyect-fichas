@@ -14,14 +14,14 @@ const currentUserName = localStorage.getItem('userName');
 const currentRol = (localStorage.getItem('userRol') || '').toLowerCase();
 const capturista = currentFullName || currentUserName || 'Usuario Desconocido';
 
-// Estado compartido entre los módulos del dashboard
 window.DashboardState = {
     userId,
     currentRol,
     capturista,
     fichaEditandoActual: null,
     latSelected: 20.6896,
-    lngSelected: -88.2015
+    lngSelected: -88.2015,
+    ubicacionConfirmada: false
 };
 
 function mostrarNotificacion(mensaje, tipo = 'info') {
@@ -201,10 +201,50 @@ function inicializarHeaderYMenu() {
     }
 }
 
+function confirmarDatosFaltantes(listaFaltantes) {
+    return new Promise((resolve) => {
+        const modal = document.getElementById('modal-confirmar-guardado');
+        const listaUl = document.getElementById('lista-datos-faltantes');
+        const btnAceptar = document.getElementById('btn-aceptar-confirmacion');
+        const btnCancelar = document.getElementById('btn-cancelar-confirmacion');
+        const btnCerrar = document.getElementById('btn-cerrar-modal-confirmar');
+
+        if (!modal || !listaUl) {
+            resolve(window.confirm(`Faltan: ${listaFaltantes.join(', ')}. ¿Guardar así?`));
+            return;
+        }
+
+        listaUl.innerHTML = listaFaltantes.map(item => `<li>${item}</li>`).join('');
+        modal.style.display = 'flex';
+
+        const cerrarYResolver = (resultado) => {
+            modal.style.display = 'none';
+            btnAceptar.removeEventListener('click', onAceptar);
+            btnCancelar.removeEventListener('click', onCancelar);
+            btnCerrar.removeEventListener('click', onCancelar);
+            modal.removeEventListener('click', onOverlay);
+            document.removeEventListener('keydown', onEscape);
+            resolve(resultado);
+        };
+
+        const onAceptar = () => cerrarYResolver(true);
+        const onCancelar = () => cerrarYResolver(false);
+        const onOverlay = (e) => { if (e.target === modal) cerrarYResolver(false); };
+        const onEscape = (e) => { if (e.key === 'Escape') cerrarYResolver(false); };
+
+        btnAceptar.addEventListener('click', onAceptar);
+        btnCancelar.addEventListener('click', onCancelar);
+        btnCerrar.addEventListener('click', onCancelar);
+        modal.addEventListener('click', onOverlay);
+        document.addEventListener('keydown', onEscape);
+    });
+}
+
 window.DashboardUtils = {
     mostrarNotificacion,
     setFechaHoraActuales,
     actualizarOpcionesVeracidad,
     actualizarOpcionesVeracidadEdit,
-    inicializarHeaderYMenu
+    inicializarHeaderYMenu,
+    confirmarDatosFaltantes
 };

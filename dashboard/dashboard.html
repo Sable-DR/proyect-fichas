@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SIGNO ZACÍ</title>
+    <title>SIGNO ZACÍ</title>
     <link rel="stylesheet" href="dashboard.css">
 
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -81,12 +81,12 @@
 
                 <!-- 3. Ubicación y despacho en campo (se bloquea en bloque si es Canalizado) -->
                 <div class="form-group">
-                    <input type="text" id="direccion" placeholder="Dirección exacta" required autocomplete="off">
+                    <input type="text" id="direccion" placeholder="Dirección exacta" autocomplete="off">
                 </div>
 
                 <div class="form-group">
                     <input type="text" id="colonia" list="list-colonias"
-                        placeholder="Colonia / Fraccionamiento / Comisaria..." required autocomplete="off">
+                        placeholder="Colonia / Fraccionamiento / Comisaria..." autocomplete="off">
                     <datalist id="list-colonias"></datalist>
                 </div>
 
@@ -97,7 +97,7 @@
                 </div>
 
                 <div class="form-group">
-                    <input type="text" id="unidad" list="list-unidades" placeholder="Unidad que atiende..." required
+                    <input type="text" id="unidad" list="list-unidades" placeholder="Unidad que atiende..."
                         autocomplete="off">
                     <datalist id="list-unidades"></datalist>
                 </div>
@@ -243,12 +243,12 @@
                 <!-- 3. Ubicación y despacho en campo -->
                 <div class="form-group">
                     <label>Dirección Exacta:</label>
-                    <input type="text" id="edit-direccion" required autocomplete="off">
+                    <input type="text" id="edit-direccion" autocomplete="off">
                 </div>
 
                 <div class="form-group">
                     <label>Colonia / Comisaría:</label>
-                    <input type="text" id="edit-colonia" list="list-colonias" required autocomplete="off">
+                    <input type="text" id="edit-colonia" list="list-colonias" autocomplete="off">
                 </div>
 
                 <div class="form-group">
@@ -261,7 +261,7 @@
 
                 <div class="form-group">
                     <label>Unidad que Atiende:</label>
-                    <input type="text" id="edit-unidad" list="list-unidades" required autocomplete="off">
+                    <input type="text" id="edit-unidad" list="list-unidades" autocomplete="off">
                 </div>
 
                 <button type="submit" class="btn-submit" style="margin-top: 15px;">Guardar Cambios</button>
@@ -274,6 +274,37 @@
     <script src="dashboard-catalogos.js"></script>
     <script src="dashboard-fichas.js"></script>
     <script src="dashboard.js"></script>
+
+    <!-- Modal de Confirmación de Datos Faltantes -->
+    <div id="modal-confirmar-guardado" class="modal-overlay" style="z-index: 9999;">
+        <div class="modal-content" style="max-width: 430px;">
+            <span id="btn-cerrar-modal-confirmar" class="modal-close-btn">×</span>
+            <h3
+                style="margin-top: 0; border-bottom: 2px solid var(--border-input); padding-bottom: 10px; color: #f59e0b; display: flex; align-items: center; gap: 8px;">
+                ⚠️ Ficha con datos incompletos
+            </h3>
+            <p style="margin: 12px 0 8px 0; font-size: 0.95rem;">
+                Faltan los siguientes datos opcionales:
+            </p>
+            <ul id="lista-datos-faltantes"
+                style="margin: 0 0 14px 20px; padding: 0; font-weight: 600; color: var(--primary-color); line-height: 1.6;">
+            </ul>
+            <p style="margin: 0 0 18px 0; font-size: 0.9rem; opacity: 0.85;">
+                ¿Estás seguro de guardar la ficha así?
+            </p>
+            <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                <button type="button" id="btn-cancelar-confirmacion" class="btn-quick-save"
+                    style="width: auto; padding: 8px 16px; margin: 0;">
+                    Cancelar y completar
+                </button>
+                <button type="button" id="btn-aceptar-confirmacion" class="btn-submit"
+                    style="width: auto; padding: 8px 18px; margin: 0;">
+                    Sí, guardar así
+                </button>
+            </div>
+        </div>
+    </div>
+
 </body>
 
 </html>

@@ -188,11 +188,21 @@
         input.addEventListener('click', () => {
             abrirQuickPick(titulo, tipoCatalogo, inputId);
         });
-
+        
         input.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
                 abrirQuickPick(titulo, tipoCatalogo, inputId);
+            } else if (e.key === 'Backspace' || e.key === 'Delete') {
+                e.preventDefault();
+                input.value = '';
+                if (inputId === 'colonia') {
+                    window.DashboardMapas.resetearMapaFormulario();
+                } else if (inputId === 'edit-colonia' && window.DashboardState.fichaEditandoActual) {
+                    window.DashboardState.ubicacionConfirmada = false;
+                    window.DashboardState.fichaEditandoActual.latitud = '';
+                    window.DashboardState.fichaEditandoActual.longitud = '';
+                }
             }
         });
     }
