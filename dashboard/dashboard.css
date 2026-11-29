@@ -671,3 +671,42 @@ body.dark-theme .input-fecha-filtro {
     cursor: pointer;
     margin: 0;
 }
+
+/* Estilo de borde lateral tipo KPI en los contadores del Dashboard */
+.stats-grid>div,
+.contadores-grid>div,
+div:has(> #count-pendientes),
+div:has(> #count-falsos),
+div:has(> #count-verdaderos),
+div:has(> #count-canalizado),
+div:has(> #count-total) {
+    border-left-width: 4px !important;
+    border-left-style: solid !important;
+}
+
+/* Colores idénticos a Reportes de Actividad */
+div:has(> #count-pendientes) {
+    border-left-color: #f59e0b !important;
+    /* Naranja / Ámbar */
+}
+
+div:has(> #count-falsos) {
+    border-left-color: #ef4444 !important;
+    /* Rojo */
+}
+
+div:has(> #count-verdaderos) {
+    border-left-color: #10b981 !important;
+    /* Verde */
+}
+
+div:has(> #count-canalizado) {
+    border-left-color: #6366f1 !important;
+    /* Índigo / Morado */
+}
+
+div:has(> #count-total) {
+    border-color: var(--border-input);
+    border-left-color: #3b82f6 !important;
+    /* Azul */
+}

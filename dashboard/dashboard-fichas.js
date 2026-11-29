@@ -564,7 +564,7 @@ ${ubicacionTexto} Reporta ${ficha.medio} ${ficha.descripcion}`;
 
             const modalEditar = document.getElementById('modal-editar-ficha');
             if (modalEditar && window.getComputedStyle(modalEditar).display !== 'none') {
-                if (clicEnCerrar || e.target === modalEditar) {
+                if (clicEnCerrar) {
                     modalEditar.style.display = 'none';
                     state.fichaEditandoActual = null;
                 }

@@ -89,21 +89,19 @@
             if (esCanalizada) itemAux.canalizados++;
             if (esPendiente) itemAux.pendientes++;
 
-            // 2. Colonia  <-- REEMPLAZA DESDE AQUÍ
-            if (!esCanalizada) {
-                const col = (f.colonia || 'Sin colonia').trim();
-                if (!mapColonias.has(col)) {
-                    mapColonias.set(col, { nombre: col, total: 0, reales: 0, falsos: 0 });
-                }
-                const itemCol = mapColonias.get(col);
-                itemCol.total++;
-                if (esReal) itemCol.reales++;
-                if (esFalsa) itemCol.falsos++;
+            // 2. Colonia
+            const col = (f.colonia || 'Sin colonia').trim();
+            if (!mapColonias.has(col)) {
+                mapColonias.set(col, { nombre: col, total: 0, reales: 0, falsos: 0 });
             }
+            const itemCol = mapColonias.get(col);
+            itemCol.total++;
+            if (esReal) itemCol.reales++;
+            if (esFalsa) itemCol.falsos++;
 
-            // 3. Unidad   <-- HASTA AQUÍ
+            // 3. Unidad
             const uniRaw = (f.unidad || '').trim();
-            if (!esCanalizada && uniRaw && uniRaw.toUpperCase() !== 'CANALIZADO') {
+            if (uniRaw && uniRaw.toUpperCase() !== 'CANALIZADO') {
                 if (!mapUnidades.has(uniRaw)) {
                     mapUnidades.set(uniRaw, { nombre: uniRaw, total: 0, reales: 0, falsos: 0 });
                 }
