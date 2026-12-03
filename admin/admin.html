@@ -13,7 +13,7 @@
 <body>
 
     <header>
-        <div style="font-weight: bold; font-size: 1.2rem;">Panel de administración</div>
+        <div style="font-weight: bold; font-size: 1.2rem;">PANEL DE ADMINISTRACIÓN</div>
 
         <div class="user-menu-container" style="position: relative;">
             <button id="user-menu-btn" class="user-menu-btn">
@@ -30,11 +30,11 @@
     <div class="app-container">
 
         <aside class="sidebar">
-            <a href="#" id="tab-usuarios" class="active">Gestión de usuarios</a>
-            <a href="#" id="tab-configuracion">Configuración del sistema</a>
-            <a href="#" id="tab-reportes">Reportes de actividad</a>
-            <a href="#" id="btn-respaldar-db">Respaldar Base de Datos</a>
-            <a href="#" id="btn-restaurar-db">Restaurar Base de Datos</a>
+            <a href="#" id="tab-usuarios" class="active">GESTIÓN DE USUARIOS</a>
+            <a href="#" id="tab-configuracion">CONFIGURACIÓN DEL SISTEMA</a>
+            <a href="#" id="tab-reportes">REPORTE DE ACTIVIDADES</a>
+            <a href="#" id="btn-respaldar-db">RESPALDAR BASE DE DATOS</a>
+            <a href="#" id="btn-restaurar-db">RESTAURAR BASE DE DATOS</a>
         </aside>
 
         <main class="main-content">
@@ -106,7 +106,7 @@
             <div class="admin-card" id="card-reportes" style="display: none;">
                 <div class="header-card" style="flex-wrap: wrap; gap: 12px;">
                     <div>
-                        <h2 style="margin:0;">Reportes de Actividad</h2>
+                        <h2 style="margin:0;">Reporte de Actividad</h2>
                         <small id="reporte-subtitulo-periodo" style="opacity: 0.75;">Resumen estadístico
                             operativo</small>
                     </div>
@@ -231,14 +231,41 @@
                     </div>
                 </div>
 
-                <!-- 2. Incidencia por Tipo de Auxilio -->
+                <!-- 1. Incidencia por Colonia / Sector -->
                 <div class="reporte-bloque">
-                    <h3>Incidencia por Tipo de Auxilio</h3>
+                    <h3>Incidencia por Colonia / Sector</h3>
                     <div class="tabla-scroll">
                         <table>
                             <thead>
                                 <tr>
-                                    <th>Tipo de Auxilio</th>
+                                    <th>Colonia / Sector</th>
+                                    <th>Total</th>
+                                    <th>Reales</th>
+                                    <th>Falsos</th>
+                                    <th>Participación</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-rep-colonias"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 2. Incidencia por Tipo de Auxilio (con fila de Total solo en modo Agrupado) -->
+                <div class="reporte-bloque">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border-input);">
+                        <h3 style="margin: 0; border: none; padding: 0;">Incidencia por Tipo de Auxilio</h3>
+                        <select id="reporte-modo-auxilios" title="Modo de visualización de auxilios"
+                            style="min-width: 240px;">
+                            <option value="agrupado" selected>Agrupado por Categoría (11 grupos)</option>
+                            <option value="individual">Todos los Auxilios (Desglose individual)</option>
+                        </select>
+                    </div>
+                    <div class="tabla-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th id="th-rep-auxilio-nombre">Categoría de Auxilio</th>
                                     <th>Total</th>
                                     <th>Reales</th>
                                     <th>Falsos</th>
@@ -248,30 +275,31 @@
                                 </tr>
                             </thead>
                             <tbody id="tbody-rep-auxilios"></tbody>
+                            <tfoot id="tfoot-rep-auxilios"></tfoot>
                         </table>
                     </div>
                 </div>
 
-                <!-- 3 y 4. Zonas y Unidades en dos columnas -->
-                <div class="reportes-dos-columnas">
-                    <div class="reporte-bloque">
-                        <h3>Incidencia por Colonia / Sector</h3>
-                        <div class="tabla-scroll">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Colonia / Sector</th>
-                                        <th>Total</th>
-                                        <th>Reales</th>
-                                        <th>Falsos</th>
-                                        <th>Participación</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="tbody-rep-colonias"></tbody>
-                            </table>
-                        </div>
+                <!-- 3. Canales de Entrada (Medio) (ahora en 3er lugar y con fila de Total) -->
+                <div class="reporte-bloque">
+                    <h3>Canales de Entrada (Medio)</h3>
+                    <div class="tabla-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Medio de Reporte</th>
+                                    <th>Total</th>
+                                    <th>% del Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-rep-medios"></tbody>
+                            <tfoot id="tfoot-rep-medios"></tfoot>
+                        </table>
                     </div>
+                </div>
 
+                <!-- 4. Productividad por Unidad y 5. Desempeño por Capturista -->
+                <div class="reportes-dos-columnas">
                     <div class="reporte-bloque">
                         <h3>Productividad por Unidad</h3>
                         <div class="tabla-scroll">
@@ -289,62 +317,42 @@
                             </table>
                         </div>
                     </div>
-                </div>
 
-                <!-- 5. Medios de Reporte y Franjas Horarias -->
-                <div class="reportes-dos-columnas">
                     <div class="reporte-bloque">
-                        <h3>Canales de Entrada (Medio)</h3>
+                        <h3>Desempeño por Capturista</h3>
                         <div class="tabla-scroll">
                             <table>
                                 <thead>
                                     <tr>
-                                        <th>Medio de Reporte</th>
-                                        <th>Total</th>
-                                        <th>% del Total</th>
+                                        <th>Capturista</th>
+                                        <th>Fichas Levantadas</th>
+                                        <th>Cerradas (Listo / Canalizado)</th>
+                                        <th>Pendientes</th>
+                                        <th>% Cierre</th>
                                     </tr>
                                 </thead>
-                                <tbody id="tbody-rep-medios"></tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <div class="reporte-bloque">
-                        <h3>Demanda por Franja Horaria</h3>
-                        <div class="tabla-scroll">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Franja Horaria</th>
-                                        <th>Total</th>
-                                        <th>% del Total</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="tbody-rep-horarios"></tbody>
+                                <tbody id="tbody-rep-capturistas"></tbody>
                             </table>
                         </div>
                     </div>
                 </div>
 
-                <!-- 6. Registro por Capturista -->
+                <!-- 6. Demanda por Franja Horaria -->
                 <div class="reporte-bloque" style="margin-bottom: 0;">
-                    <h3>Desempeño por Capturista</h3>
+                    <h3>Demanda por Franja Horaria</h3>
                     <div class="tabla-scroll">
                         <table>
                             <thead>
                                 <tr>
-                                    <th>Capturista</th>
-                                    <th>Fichas Levantadas</th>
-                                    <th>Cerradas (Listo / Canalizado)</th>
-                                    <th>Pendientes</th>
-                                    <th>% Cierre</th>
+                                    <th>Franja Horaria</th>
+                                    <th>Total</th>
+                                    <th>% del Total</th>
                                 </tr>
                             </thead>
-                            <tbody id="tbody-rep-capturistas"></tbody>
+                            <tbody id="tbody-rep-horarios"></tbody>
                         </table>
                     </div>
                 </div>
-            </div>
 
         </main>
     </div>

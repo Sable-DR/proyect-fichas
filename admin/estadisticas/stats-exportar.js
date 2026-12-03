@@ -3,6 +3,16 @@
     const { escaparHTML, mostrarToast } = window.AdminUtils;
     const { calcularPorcentaje, escCSV } = window.AdminStats.Utils;
 
+    function sumarAuxilios(lista) {
+        return (lista || []).reduce((acc, i) => ({
+            total: acc.total + i.total,
+            reales: acc.reales + i.reales,
+            falsos: acc.falsos + i.falsos,
+            canalizados: acc.canalizados + i.canalizados,
+            pendientes: acc.pendientes + i.pendientes
+        }), { total: 0, reales: 0, falsos: 0, canalizados: 0, pendientes: 0 });
+    }
+
     async function exportarCSV(resumen) {
         if (!resumen || resumen.total === 0) {
             mostrarToast('No hay datos estadísticos en este periodo para exportar.', 'warning');
@@ -10,6 +20,12 @@
         }
 
         const r = resumen;
+        const esIndividual = r.modoAuxilios === 'individual';
+        const tituloAuxiliosCSV = esIndividual
+            ? '3. INCIDENCIA POR TIPO DE AUXILIO (INDIVIDUAL)'
+            : '3. INCIDENCIA POR CATEGORÍA DE AUXILIO (AGRUPADO)';
+        const colAuxilioCSV = esIndividual ? 'Tipo de Auxilio' : 'Categoría de Auxilio';
+
         const lineas = [];
 
         lineas.push(['REPORTE ESTADÍSTICO DE ACTIVIDAD', r.etiqueta].map(escCSV).join(','));
@@ -23,39 +39,48 @@
         lineas.push(['Pendientes', r.pendientes, calcularPorcentaje(r.pendientes, r.total)].map(escCSV).join(','));
         lineas.push('');
 
-        lineas.push(['2. INCIDENCIA POR TIPO DE AUXILIO', 'Total', 'Reales', 'Falsos', 'Canalizados', 'Pendientes', '% del Total'].map(escCSV).join(','));
-        r.listaAuxilios.forEach(i => {
-            lineas.push([i.nombre, i.total, i.reales, i.falsos, i.canalizados, i.pendientes, calcularPorcentaje(i.total, r.total)].map(escCSV).join(','));
-        });
-        lineas.push('');
-
-        lineas.push(['3. INCIDENCIA POR COLONIA / SECTOR', 'Total', 'Reales', 'Falsos', '% del Total'].map(escCSV).join(','));
+        lineas.push(['2. INCIDENCIA POR COLONIA / SECTOR', 'Total', 'Reales', 'Falsos', '% del Total'].map(escCSV).join(','));
         r.listaColonias.forEach(i => {
             lineas.push([i.nombre, i.total, i.reales, i.falsos, calcularPorcentaje(i.total, r.total)].map(escCSV).join(','));
         });
         lineas.push('');
 
-        lineas.push(['4. PRODUCTIVIDAD POR UNIDAD', 'Total Servicios', 'Efectivos (Reales)', 'Falsos', '% Efectividad'].map(escCSV).join(','));
+        lineas.push([tituloAuxiliosCSV, ''].map(escCSV).join(','));
+        lineas.push([colAuxilioCSV, 'Total', 'Reales', 'Falsos', 'Canalizados', 'Pendientes', '% del Total'].map(escCSV).join(','));
+        r.listaAuxilios.forEach(i => {
+            lineas.push([i.nombre, i.total, i.reales, i.falsos, i.canalizados, i.pendientes, calcularPorcentaje(i.total, r.total)].map(escCSV).join(','));
+        });
+        if (!esIndividual && r.listaAuxilios.length > 0) {
+            const sumAuxCSV = sumarAuxilios(r.listaAuxilios);
+            lineas.push(['TOTAL GENERAL', sumAuxCSV.total, sumAuxCSV.reales, sumAuxCSV.falsos, sumAuxCSV.canalizados, sumAuxCSV.pendientes, calcularPorcentaje(sumAuxCSV.total, r.total)].map(escCSV).join(','));
+        }
+        lineas.push('');
+
+        lineas.push(['4. CANALES DE ENTRADA (MEDIO)', 'Total', '% del Total'].map(escCSV).join(','));
+        r.listaMedios.forEach(i => {
+            lineas.push([i.nombre, i.total, calcularPorcentaje(i.total, r.total)].map(escCSV).join(','));
+        });
+        if (r.listaMedios.length > 0) {
+            const sumMedCSV = r.listaMedios.reduce((acc, i) => acc + i.total, 0);
+            lineas.push(['TOTAL GENERAL', sumMedCSV, calcularPorcentaje(sumMedCSV, r.total)].map(escCSV).join(','));
+        }
+        lineas.push('');
+
+        lineas.push(['5. PRODUCTIVIDAD POR UNIDAD', 'Total Servicios', 'Efectivos (Reales)', 'Falsos', '% Efectividad'].map(escCSV).join(','));
         r.listaUnidades.forEach(i => {
             lineas.push([i.nombre, i.total, i.reales, i.falsos, calcularPorcentaje(i.reales, i.total)].map(escCSV).join(','));
         });
         lineas.push('');
 
-        lineas.push(['5. MEDIOS DE REPORTE', 'Total', '% del Total'].map(escCSV).join(','));
-        r.listaMedios.forEach(i => {
-            lineas.push([i.nombre, i.total, calcularPorcentaje(i.total, r.total)].map(escCSV).join(','));
+        lineas.push(['6. DESEMPEÑO POR CAPTURISTA', 'Fichas Levantadas', 'Cerradas', 'Pendientes', '% Cierre'].map(escCSV).join(','));
+        r.listaCapturistas.forEach(i => {
+            lineas.push([i.nombre, i.total, i.cerradas, i.pendientes, calcularPorcentaje(i.cerradas, r.total)].map(escCSV).join(','));
         });
         lineas.push('');
 
-        lineas.push(['6. DEMANDA POR FRANJA HORARIA', 'Total', '% del Total'].map(escCSV).join(','));
+        lineas.push(['7. DEMANDA POR FRANJA HORARIA', 'Total', '% del Total'].map(escCSV).join(','));
         r.listaHorarios.forEach(i => {
             lineas.push([i.nombre, i.total, calcularPorcentaje(i.total, r.total)].map(escCSV).join(','));
-        });
-        lineas.push('');
-
-        lineas.push(['7. DESEMPEÑO POR CAPTURISTA', 'Fichas Levantadas', 'Cerradas', 'Pendientes', '% Cierre'].map(escCSV).join(','));
-        r.listaCapturistas.forEach(i => {
-            lineas.push([i.nombre, i.total, i.cerradas, i.pendientes, calcularPorcentaje(i.cerradas, i.total)].map(escCSV).join(','));
         });
 
         const contenidoCSV = '\uFEFF' + lineas.join('\r\n');
@@ -78,6 +103,34 @@
             dateStyle: 'long',
             timeStyle: 'short'
         });
+
+        const esIndividual = r.modoAuxilios === 'individual';
+        const tituloSeccionAuxilios = esIndividual
+            ? '2. Incidencia por Tipo de Auxilio (Desglose Individual)'
+            : '2. Incidencia por Tipo de Auxilio (Agrupado por Categoría)';
+        const thNombreAuxilio = esIndividual ? 'Tipo de Auxilio' : 'Categoría de Auxilio';
+
+        const sumAuxPDF = sumarAuxilios(r.listaAuxilios);
+        const filaTotalAuxiliosPDF = (!esIndividual && r.listaAuxilios.length > 0)
+            ? `<tr class="fila-total">
+                <td><strong>TOTAL GENERAL</strong></td>
+                <td class="num"><strong>${sumAuxPDF.total}</strong></td>
+                <td class="num verde"><strong>${sumAuxPDF.reales}</strong></td>
+                <td class="num rojo"><strong>${sumAuxPDF.falsos}</strong></td>
+                <td class="num"><strong>${sumAuxPDF.canalizados}</strong></td>
+                <td class="num"><strong>${sumAuxPDF.pendientes}</strong></td>
+                <td class="num"><strong>${calcularPorcentaje(sumAuxPDF.total, r.total)}</strong></td>
+               </tr>`
+            : '';
+
+        const sumMedPDF = (r.listaMedios || []).reduce((acc, i) => acc + i.total, 0);
+        const filaTotalMediosPDF = (r.listaMedios && r.listaMedios.length > 0)
+            ? `<tr class="fila-total">
+                <td><strong>TOTAL GENERAL</strong></td>
+                <td class="num"><strong>${sumMedPDF}</strong></td>
+                <td class="num"><strong>${calcularPorcentaje(sumMedPDF, r.total)}</strong></td>
+               </tr>`
+            : '';
 
         const renderFilas = (items, colsFn, colspan) => {
             if (!items || items.length === 0) {
@@ -204,6 +257,11 @@
         border: 1px solid #e2e8f0;
     }
     tr:nth-child(even) td { background: #f8fafc; }
+    tr.fila-total td {
+        background: #e2e8f0 !important;
+        border-top: 2px solid #94a3b8;
+        color: #0f172a;
+    }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
     .verde { color: #059669; font-weight: 600; }
     .rojo { color: #dc2626; font-weight: 600; }
@@ -286,36 +344,7 @@
     </div>
 
     <div class="seccion">
-        <h2>1. Incidencia por Tipo de Auxilio</h2>
-        <table>
-            <thead>
-                <tr>
-                    <th>Tipo de Auxilio</th>
-                    <th class="num">Total</th>
-                    <th class="num">Reales</th>
-                    <th class="num">Falsos</th>
-                    <th class="num">Canalizados</th>
-                    <th class="num">Pendientes</th>
-                    <th class="num">% Total</th>
-                </tr>
-            </thead>
-            <tbody>
-                ${renderFilas(r.listaAuxilios, i => `
-                    <tr>
-                        <td><strong>${escaparHTML(i.nombre)}</strong></td>
-                        <td class="num"><strong>${i.total}</strong></td>
-                        <td class="num verde">${i.reales}</td>
-                        <td class="num rojo">${i.falsos}</td>
-                        <td class="num">${i.canalizados}</td>
-                        <td class="num">${i.pendientes}</td>
-                        <td class="num">${calcularPorcentaje(i.total, r.total)}</td>
-                    </tr>`, 7)}
-            </tbody>
-        </table>
-    </div>
-
-    <div class="seccion">
-        <h2>2. Incidencia por Colonia / Sector</h2>
+        <h2>1. Incidencia por Colonia / Sector</h2>
         <table>
             <thead>
                 <tr>
@@ -340,95 +369,126 @@
     </div>
 
     <div class="seccion">
-        <h2>3. Productividad por Unidad</h2>
+        <h2>${escaparHTML(tituloSeccionAuxilios)}</h2>
         <table>
             <thead>
                 <tr>
-                    <th>Unidad</th>
-                    <th class="num">Servicios</th>
-                    <th class="num">Efectivos</th>
+                    <th>${escaparHTML(thNombreAuxilio)}</th>
+                    <th class="num">Total</th>
+                    <th class="num">Reales</th>
                     <th class="num">Falsos</th>
-                    <th class="num">% Efectividad</th>
+                    <th class="num">Canalizados</th>
+                    <th class="num">Pendientes</th>
+                    <th class="num">% Total</th>
                 </tr>
             </thead>
             <tbody>
-                ${renderFilas(r.listaUnidades, i => `
+                ${renderFilas(r.listaAuxilios, i => `
                     <tr>
                         <td><strong>${escaparHTML(i.nombre)}</strong></td>
                         <td class="num"><strong>${i.total}</strong></td>
                         <td class="num verde">${i.reales}</td>
                         <td class="num rojo">${i.falsos}</td>
-                        <td class="num">${calcularPorcentaje(i.reales, i.total)}</td>
-                    </tr>`, 5)}
+                        <td class="num">${i.canalizados}</td>
+                        <td class="num">${i.pendientes}</td>
+                        <td class="num">${calcularPorcentaje(i.total, r.total)}</td>
+                    </tr>`, 7)}
+                ${filaTotalAuxiliosPDF}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="seccion">
+        <h2>3. Canales de Entrada (Medio)</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Medio de Reporte</th>
+                    <th class="num">Total</th>
+                    <th class="num">% Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${renderFilas(r.listaMedios, i => `
+                    <tr>
+                        <td><strong>${escaparHTML(i.nombre)}</strong></td>
+                        <td class="num"><strong>${i.total}</strong></td>
+                        <td class="num">${calcularPorcentaje(i.total, r.total)}</td>
+                    </tr>`, 3)}
+                ${filaTotalMediosPDF}
             </tbody>
         </table>
     </div>
 
     <div class="grid-2">
         <div class="seccion">
-            <h2>4. Canales de Entrada (Medio)</h2>
+            <h2>4. Productividad por Unidad</h2>
             <table>
                 <thead>
                     <tr>
-                        <th>Medio de Reporte</th>
-                        <th class="num">Total</th>
-                        <th class="num">% Total</th>
+                        <th>Unidad</th>
+                        <th class="num">Servicios</th>
+                        <th class="num">Efectivos</th>
+                        <th class="num">Falsos</th>
+                        <th class="num">% Efectividad</th>
                     </tr>
                 </thead>
                 <tbody>
-                    ${renderFilas(r.listaMedios, i => `
+                    ${renderFilas(r.listaUnidades, i => `
                         <tr>
                             <td><strong>${escaparHTML(i.nombre)}</strong></td>
                             <td class="num"><strong>${i.total}</strong></td>
-                            <td class="num">${calcularPorcentaje(i.total, r.total)}</td>
-                        </tr>`, 3)}
+                            <td class="num verde">${i.reales}</td>
+                            <td class="num rojo">${i.falsos}</td>
+                            <td class="num">${calcularPorcentaje(i.reales, i.total)}</td>
+                        </tr>`, 5)}
                 </tbody>
             </table>
         </div>
 
         <div class="seccion">
-            <h2>5. Demanda por Franja Horaria</h2>
+            <h2>5. Desempeño por Capturista</h2>
             <table>
                 <thead>
                     <tr>
-                        <th>Franja Horaria</th>
-                        <th class="num">Total</th>
-                        <th class="num">% Total</th>
+                        <th>Capturista</th>
+                        <th class="num">Fichas Levantadas</th>
+                        <th class="num">Cerradas</th>
+                        <th class="num">Pendientes</th>
+                        <th class="num">% Cierre</th>
                     </tr>
                 </thead>
                 <tbody>
-                    ${renderFilas(r.total > 0 ? r.listaHorarios : [], i => `
+                    ${renderFilas(r.listaCapturistas, i => `
                         <tr>
                             <td><strong>${escaparHTML(i.nombre)}</strong></td>
                             <td class="num"><strong>${i.total}</strong></td>
-                            <td class="num">${calcularPorcentaje(i.total, r.total)}</td>
-                        </tr>`, 3)}
+                            <td class="num verde">${i.cerradas}</td>
+                            <td class="num ambar">${i.pendientes}</td>
+                            <td class="num">${calcularPorcentaje(i.cerradas, i.total)}</td>
+                        </tr>`, 5)}
                 </tbody>
             </table>
         </div>
     </div>
 
     <div class="seccion">
-        <h2>6. Desempeño por Capturista</h2>
+        <h2>6. Demanda por Franja Horaria</h2>
         <table>
             <thead>
                 <tr>
-                    <th>Capturista</th>
-                    <th class="num">Fichas Levantadas</th>
-                    <th class="num">Cerradas</th>
-                    <th class="num">Pendientes</th>
-                    <th class="num">% Cierre</th>
+                    <th>Franja Horaria</th>
+                    <th class="num">Total</th>
+                    <th class="num">% Total</th>
                 </tr>
             </thead>
             <tbody>
-                ${renderFilas(r.listaCapturistas, i => `
+                ${renderFilas(r.total > 0 ? r.listaHorarios : [], i => `
                     <tr>
                         <td><strong>${escaparHTML(i.nombre)}</strong></td>
                         <td class="num"><strong>${i.total}</strong></td>
-                        <td class="num verde">${i.cerradas}</td>
-                        <td class="num ambar">${i.pendientes}</td>
-                        <td class="num">${calcularPorcentaje(i.cerradas, i.total)}</td>
-                    </tr>`, 5)}
+                        <td class="num">${calcularPorcentaje(i.total, r.total)}</td>
+                    </tr>`, 3)}
             </tbody>
         </table>
     </div>

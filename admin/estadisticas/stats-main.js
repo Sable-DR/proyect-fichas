@@ -25,6 +25,13 @@
             inputMes.value = obtenerMesActualISO();
         }
 
+        const selectModoAuxilios = document.getElementById('reporte-modo-auxilios');
+        selectModoAuxilios?.addEventListener('change', () => {
+            if (resumenActual) {
+                renderizarTablas(resumenActual);
+            }
+        });
+
         selectModo?.addEventListener('change', () => {
             const modo = selectModo.value;
             if (grupoMes) grupoMes.style.display = modo === 'mes' ? 'flex' : 'none';
@@ -65,9 +72,24 @@
     function renderizarTablas(r) {
         const total = r.total;
 
+        const modoAuxilios = document.getElementById('reporte-modo-auxilios')?.value || 'agrupado';
+        const listaAuxMostrar = modoAuxilios === 'individual'
+            ? (r.listaAuxiliosIndividuales || [])
+            : (r.listaAuxiliosAgrupados || []);
+        r.listaAuxilios = listaAuxMostrar;
+        r.modoAuxilios = modoAuxilios;
+
+        const thAuxNombre = document.getElementById('th-rep-auxilio-nombre');
+        if (thAuxNombre) {
+            thAuxNombre.textContent = modoAuxilios === 'individual'
+                ? 'Tipo de Auxilio (Individual)'
+                : 'Categoría de Auxilio';
+        }
+
         const tbodyAux = document.getElementById('tbody-rep-auxilios');
-        tbodyAux.innerHTML = r.listaAuxilios.length
-            ? r.listaAuxilios.map(item => `
+        const tfootAux = document.getElementById('tfoot-rep-auxilios');
+        tbodyAux.innerHTML = listaAuxMostrar.length
+            ? listaAuxMostrar.map(item => `
                 <tr>
                     <td><strong>${escaparHTML(item.nombre)}</strong></td>
                     <td><strong>${item.total}</strong></td>
@@ -78,6 +100,56 @@
                     <td>${calcularPorcentaje(item.total, total)}</td>
                 </tr>`).join('')
             : filaVacia(7);
+
+        if (tfootAux) {
+            if (modoAuxilios === 'agrupado' && listaAuxMostrar.length > 0) {
+                const sumAux = listaAuxMostrar.reduce((acc, i) => ({
+                    total: acc.total + i.total,
+                    reales: acc.reales + i.reales,
+                    falsos: acc.falsos + i.falsos,
+                    canalizados: acc.canalizados + i.canalizados,
+                    pendientes: acc.pendientes + i.pendientes
+                }), { total: 0, reales: 0, falsos: 0, canalizados: 0, pendientes: 0 });
+
+                tfootAux.innerHTML = `
+                    <tr style="background: rgba(59, 130, 246, 0.08); border-top: 2px solid var(--border-input);">
+                        <td><strong>TOTAL GENERAL</strong></td>
+                        <td><strong>${sumAux.total}</strong></td>
+                        <td style="color: #10b981; font-weight: 700;">${sumAux.reales}</td>
+                        <td style="color: #ef4444; font-weight: 700;">${sumAux.falsos}</td>
+                        <td><strong>${sumAux.canalizados}</strong></td>
+                        <td><strong>${sumAux.pendientes}</strong></td>
+                        <td><strong>${calcularPorcentaje(sumAux.total, total)}</strong></td>
+                    </tr>`;
+            } else {
+                tfootAux.innerHTML = '';
+            }
+        }
+
+        const tbodyMed = document.getElementById('tbody-rep-medios');
+        const tfootMed = document.getElementById('tfoot-rep-medios');
+        tbodyMed.innerHTML = r.listaMedios.length
+            ? r.listaMedios.map(item => `
+                <tr>
+                    <td><strong>${escaparHTML(item.nombre)}</strong></td>
+                    <td><strong>${item.total}</strong></td>
+                    <td>${calcularPorcentaje(item.total, total)}</td>
+                </tr>`).join('')
+            : filaVacia(3);
+
+        if (tfootMed) {
+            if (r.listaMedios.length > 0) {
+                const sumMed = r.listaMedios.reduce((acc, i) => acc + i.total, 0);
+                tfootMed.innerHTML = `
+                    <tr style="background: rgba(59, 130, 246, 0.08); border-top: 2px solid var(--border-input);">
+                        <td><strong>TOTAL GENERAL</strong></td>
+                        <td><strong>${sumMed}</strong></td>
+                        <td><strong>${calcularPorcentaje(sumMed, total)}</strong></td>
+                    </tr>`;
+            } else {
+                tfootMed.innerHTML = '';
+            }
+        }
 
         const tbodyCol = document.getElementById('tbody-rep-colonias');
         tbodyCol.innerHTML = r.listaColonias.length
@@ -110,16 +182,6 @@
                     <td>${calcularPorcentaje(item.reales, item.total)}</td>
                 </tr>`).join('')
             : filaVacia(5);
-
-        const tbodyMed = document.getElementById('tbody-rep-medios');
-        tbodyMed.innerHTML = r.listaMedios.length
-            ? r.listaMedios.map(item => `
-                <tr>
-                    <td><strong>${escaparHTML(item.nombre)}</strong></td>
-                    <td><strong>${item.total}</strong></td>
-                    <td>${calcularPorcentaje(item.total, total)}</td>
-                </tr>`).join('')
-            : filaVacia(3);
 
         const tbodyHor = document.getElementById('tbody-rep-horarios');
         tbodyHor.innerHTML = total > 0
